@@ -1,6 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
-import React from "react";
-import Farmacovigilancia from "./sections/farmacovigilancia";
+import Banner from "@/components/banner";
 import type { Metadata } from "next";
 
 export const generateMetadata = (): Metadata => {
@@ -13,10 +11,41 @@ export const generateMetadata = (): Metadata => {
   };
 };
 
-export default function Page() {
+async function getData() {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/api/show_page/farmacovigilancia', {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      // cache: 'force-cache',
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener los datos');
+    }
+
+    const data = await response.json();
+    return JSON.parse(data[0].contenido) || {};
+  } catch (error) {
+    console.error('Error al obtener los datos:', error);
+    return {}; // Devuelve un objeto vacío en caso de error
+  }
+}
+
+
+export default async function Page() {
+  const formData = await getData();
   return (
-
-    <Farmacovigilancia />
-
+    <>
+      <Banner title={formData.tituloBanner || ''}
+        image={formData.pictureBanner || '/placeholder.jpg'} />
+      <div className="container py-80 ">
+        <h2 className="mb-40 text-center">{formData.tituloFarmacovigilancia}</h2>
+        <p className="">
+          {formData.textoFarmacovigilancia}
+        </p>
+      </div>
+    </>
   );
 }
+
