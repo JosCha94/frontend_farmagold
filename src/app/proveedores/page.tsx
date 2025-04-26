@@ -1,6 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
-import React from "react";
-import Proveedores from "./sections/proveedores";
+import Image from "next/image";
+import Banner from "@/components/banner";
 import type { Metadata } from "next";
 
 export const generateMetadata = (): Metadata => {
@@ -12,10 +11,48 @@ export const generateMetadata = (): Metadata => {
     description: pageDescription,
   };
 };
-export default function Page() {
-  return (
 
-    <Proveedores />
+async function getData() {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/api/show_page/proveedores', {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      // cache: 'force-cache',
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener los datos');
+    }
+
+    const data = await response.json();
+    return JSON.parse(data[0].contenido) || {};
+  } catch (error) {
+    console.error('Error al obtener los datos:', error);
+    return {}; // Devuelve un objeto vacío en caso de error
+  }
+}
+
+
+export default async function Page() {
+  const formData = await getData();
+  return (
+    <>
+      <Banner title={formData.tituloBanner || ''}
+        image={formData.pictureBanner || '/placeholder.jpg'} />
+      <section className="container flex flex-wrap justify-center gap-x-80 gap-y-50 mt-59 py-20">
+        {Array.isArray(formData.imgProveedor) && formData.imgProveedor.map((src: string, index: number) => (
+          <Image
+            key={index}
+            src={src}
+            alt={`Imagen Proveedor ${index + 1}`}
+            width={200}
+            height={200}
+            className="w-200 h-200 object-contain"
+          />
+        ))}
+      </section>
+    </>
 
   );
 }

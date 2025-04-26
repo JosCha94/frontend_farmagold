@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import PageNosotros from "./sections/page";
+import Banner from "@/components/banner";
+import QuienesSomos from "./sections/quienesSomos";
+import Historia from "./sections/historia";
+import MisionVision from "./sections/misionVision";
+import Valores from "./sections/valores";
+import Certificados from "./sections/certificados";
 
 export const generateMetadata = (): Metadata => {
   const pageTitle = "Nosotros - Farmagold";
@@ -11,12 +16,65 @@ export const generateMetadata = (): Metadata => {
   };
 };
 
+async function getData() {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/api/show_page/nosotros', {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      // cache: 'force-cache',
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al obtener los datos');
+    }
+
+    const data = await response.json();
+    return JSON.parse(data[0].contenido) || {};
+  } catch (error) {
+    console.error('Error al obtener los datos:', error);
+    return {}; // Devuelve un objeto vacío en caso de error
+  }
+}
 
 
-export default function Page() {
-
+export default async function Page() {
+  const formData = await getData();
   return (
-    <PageNosotros />
+    <>
+      <Banner title={formData.tituloBanner || ''}
+        image={formData.pictureBanner || '/placeholder.jpg'} />
+      <QuienesSomos
+        titulo={formData.tituloSomos || ''}
+        texto={formData.textoSomos || ''}
+        imagen={formData.pictureSomos || '/placeholder.jpg'} />
+      <Historia
+        imagen={formData.pictureHistoria || '/placeholder.jpg'}
+        titulo={formData.tituloHistoria || ''}
+        lista={Array.isArray(formData.listaHistoria)
+          ? formData.listaHistoria
+          : []}
+      />
+      <MisionVision
+        imagen={formData.pictureMV || '/placeholder.jpg'}
+        mision={formData.textoMision || ''}
+        vision={formData.textoVision || ''}
+      />
+      <Valores
+        titulo={formData.tituloValores || ''}
+        subtitulo={formData.subtituloValores || ''}
+        lista={Array.isArray(formData.valores)
+          ? formData.valores
+          : []}
+      />
+      <Certificados
+        titulo={formData.tituloCertificado || ''}
+        texto={formData.textoCertificado || ''}
+        lista={Array.isArray(formData.imgCertificado)
+          ? formData.imgCertificado
+          : []}
+      />
+    </>
   );
 
 }
