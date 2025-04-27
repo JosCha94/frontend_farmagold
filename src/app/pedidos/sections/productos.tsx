@@ -1,98 +1,73 @@
-// import React from "react";
-
-// interface Producto {
-//   id: number;
-//   nombre: string;
-// }
-
-// interface ProductosProps {
-//   productos: Producto[];
-//   buscarProductos: string;
-//   setBuscarProductos: (value: string) => void;
-//   onSelectProducto: (productoId: number) => void;
-// }
-
-// export default function Productos({
-//   productos,
-//   buscarProductos,
-//   setBuscarProductos,
-//   onSelectProducto,
-// }: ProductosProps) {
-//   const productosFiltrados = productos.filter((producto) =>
-//     producto.nombre.toLowerCase().includes(buscarProductos.toLowerCase())
-//   );
-
-//   return (
-//     <div className="productos-container py-25">
-//       <input
-//         type="text"
-//         placeholder="Buscar producto..."
-//         value={buscarProductos}
-//         onChange={(e) => setBuscarProductos(e.target.value)}
-//         className="buscador"
-//       />
-
-//       <div className="flex justify-around gap-20 w-fit mt-120 mx-auto">
-//         {productosFiltrados.length > 0 ? (
-//           productosFiltrados.map((producto) => (
-//             <button
-//               key={producto.id}
-//               onClick={() => onSelectProducto(producto.id)}
-//             >
-//               <h3>{producto.nombre}</h3>
-//             </button>
-//           ))
-//         ) : (
-//           <p>No hay productos disponibles</p>
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
-import React, { useEffect, useState } from "react";
-
+'use client'
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 interface Producto {
   id: number;
   nombre: string;
+  categoria: number;
 }
 
-interface ProductosProps {
-  categoriaId: number;
-  setProductoId: React.Dispatch<React.SetStateAction<number | null>>;
-}
+// interface ProductosProps {
+//   categoriaId: number;
+//   setProductoId: React.Dispatch<React.SetStateAction<number | null>>;
+// }
 
-export default function Productos({ categoriaId, setProductoId }: ProductosProps) {
+export default function Productos() {
+  const { loged, categoriaId, setProductoId } = useAuth();
   const [productos, setProductos] = useState<Producto[]>([]);
   const [buscarProductos, setBuscarProductos] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
 
   useEffect(() => {
     const obtenerProductos = async () => {
       try {
-        const res = await fetch(`http://127.0.0.1:8000/api/productos/${categoriaId}`);
+        const res = await fetch(`http://127.0.0.1:8000/api/productos/listar`);
         if (!res.ok) {
           throw new Error(`Error en la solicitud: ${res.statusText}`);
         }
         const data = await res.json();
         setProductos(data.data);
-      } catch (err) {
-        setError((err as Error).message);
+      } catch (error) {
+        console.error('Error al obtener los datos:', error);
+        return {};
       }
     };
 
-    if (categoriaId) {
-      obtenerProductos();
+    obtenerProductos();
+
+  }, []);
+
+
+  useEffect(() => {
+    let filtrados = [...productos];
+
+    // filtro por categoria
+    if (categoriaId !== 999) {
+      filtrados = productos.filter((producto: Producto) => producto.categoria === categoriaId);
+    } else {
+      const uniqueNames = new Set();
+      filtrados = productos.filter((producto: Producto) => {
+        if (!uniqueNames.has(producto.nombre)) {
+          uniqueNames.add(producto.nombre);
+          return true;
+        }
+        return false;
+      });
     }
-  }, [categoriaId]);
 
-  const productosFiltrados = productos.filter((producto) =>
-    producto.nombre.toLowerCase().includes(buscarProductos.toLowerCase())
-  );
+    // filtro por busqueda
+    if (buscarProductos) {
+      filtrados = filtrados.filter(
+        (producto) => producto.nombre.toLowerCase().includes(buscarProductos.toLowerCase())
+      );
+    }
 
-  if (error) {
-    return <p>{error}</p>;
-  }
+
+
+    setProductosFiltrados(filtrados);
+  }, [categoriaId, productos, buscarProductos]);
+
+  if (loged === null || categoriaId === null) return null;
 
   return (
     <div className="productos-container py-25">

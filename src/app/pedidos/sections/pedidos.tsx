@@ -1,3 +1,5 @@
+'use client'
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,7 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useState } from "react";
 import { borrarDePedido, handleCantidadChange } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 
@@ -22,23 +23,18 @@ interface Lote {
   id_Presentacion: number;
 }
 
-interface PedidosProps {
+// interface PedidosProps {
 
-  cantidades: { [key: number]: { cantidad: number } };
-  setCantidades: React.Dispatch<
-    React.SetStateAction<{ [key: number]: { cantidad: number } }>
-  >;
-}
+//   cantidades: { [key: number]: { cantidad: number } };
+//   setCantidades: React.Dispatch<
+//     React.SetStateAction<{ [key: number]: { cantidad: number } }>
+//   >;
+// }
 
 
 
-export default function Pedidos({
-  // pedido,
-  // setPedido,
-  cantidades,
-  setCantidades,
-}: PedidosProps) {
-  const { loged, pedido, setPedido } = useAuth();
+export default function Pedidos() {
+  const { loged, pedido, setPedido, cantidades, setCantidades } = useAuth();
   const [data, setData] = useState([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +101,9 @@ export default function Pedidos({
     // return Object.values(subtotales).reduce((total, actual) => total + actual.subtotal, 0);
     return pedido.reduce((total, item) => total + item.subtotal, 0);
   };
+
+  if (loged === null) return null;
+
   return (
     <Dialog>
       <DialogTrigger asChild className="" >

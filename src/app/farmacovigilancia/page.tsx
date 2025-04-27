@@ -21,7 +21,7 @@ async function getData() {
     });
 
     if (!response.ok) {
-      throw new Error('Error al obtener los datos');
+      throw new Error('Error');
     }
 
     const data = await response.json();

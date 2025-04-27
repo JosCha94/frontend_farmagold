@@ -1,5 +1,6 @@
+'use client'
+import { useEffect, useState } from "react";
 import { borrarDePedido, handleCantidadChange } from "@/lib/utils";
-import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 interface Lote {
@@ -16,26 +17,21 @@ interface Presentacion {
   nombre: string;
 }
 
-interface LotesProps {
-  productoId: number;
-  // pedido: { id: number; cantidad: number; subtotal: number }[];
-  // setPedido: React.Dispatch<
-  //   React.SetStateAction<{ id: number; cantidad: number; subtotal: number }[]>
-  // >;
-  cantidades: { [key: number]: { cantidad: number } };
-  setCantidades: React.Dispatch<
-    React.SetStateAction<{ [key: number]: { cantidad: number } }>
-  >;
-}
+// interface LotesProps {
+//   productoId: number;
+//   // pedido: { id: number; cantidad: number; subtotal: number }[];
+//   // setPedido: React.Dispatch<
+//   //   React.SetStateAction<{ id: number; cantidad: number; subtotal: number }[]>
+//   // >;
+//   cantidades: { [key: number]: { cantidad: number } };
+//   setCantidades: React.Dispatch<
+//     React.SetStateAction<{ [key: number]: { cantidad: number } }>
+//   >;
+// }
 
-export default function Lotes({
-  productoId,
-  // pedido,
-  // setPedido,
-  cantidades,
-  setCantidades,
-}: LotesProps) {
-  const { pedido, setPedido } = useAuth();
+export default function Lotes() {
+  const { loged, pedido, setPedido, productoId, cantidades,
+    setCantidades } = useAuth();
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [buscarLotes, setBuscarLotes] = useState("");
   const [presentaciones, setPresentaciones] = useState<Presentacion[]>([]);
@@ -97,6 +93,7 @@ export default function Lotes({
     sessionStorage.setItem("pedido", JSON.stringify(pedido));
   }, [pedido]);
 
+  if (loged === null || productoId === null) return null;
 
   return (
     <div className="lotes-container py-25">
