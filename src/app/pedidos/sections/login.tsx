@@ -10,7 +10,7 @@ export default function Login() {
   const { loged, setLoged } = useAuth();
   const [email, setEmail] = useState("joses2@example.com");
   const [password, setPassword] = useState("12345678");
-  const [error, setError] = useState<string | null>(null);
+
 
   const handleLogin = async () => {
     try {
@@ -23,15 +23,17 @@ export default function Login() {
       });
 
       if (!res.ok) {
-        throw new Error(`Error en la solicitud: ${res.statusText}`);
+        const errorData = await res.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || res.statusText);
       }
 
       const data = await res.json();
       setLoged({ user: data.user, token: data.token });
       console.log("Inicio de sesión exitoso:", data);
-    } catch (err) {
-      setError((err as Error).message);
-      console.error("Error al iniciar sesión:", err);
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Hubo un error al hacer login, verifica tu email y contraseña');
     }
   };
 
@@ -62,15 +64,17 @@ export default function Login() {
         });
 
         if (!res.ok) {
-          throw new Error(`Error en la solicitud: ${res.statusText}`);
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
 
         const data = await res.json();
         console.log(data);
         setLoged(null);
-      } catch (err) {
-        setError((err as Error).message);
-        console.error("Error al iniciar sesión:", err);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Hubo un error al hacer logout, intenta nuevamente');
       }
     }
   };
@@ -82,7 +86,6 @@ export default function Login() {
           <h1 className="hidden">Pedidos</h1>
           <div className="mx-auto w-300 flex flex-col gap-15">
             <h2 className="text-30 text-center">Inicia sesión para continuar</h2>
-            {error && <p className="text-red-500">{error}</p>}
             <Input
               type="email"
               placeholder="Email"

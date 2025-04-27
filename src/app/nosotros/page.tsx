@@ -26,13 +26,15 @@ async function getData() {
     });
 
     if (!response.ok) {
-      throw new Error('Error al obtener los datos');
+      const errorData = await response.json(); // <-- leer detalle del error
+      console.error('Error del servidor:', errorData);
+      throw new Error(errorData.message || response.statusText);
     }
 
     const data = await response.json();
     return JSON.parse(data[0].contenido) || {};
   } catch (error) {
-    console.error('Error al obtener los datos:', error);
+    console.error('Error:', error);
     return {}; // Devuelve un objeto vacío en caso de error
   }
 }

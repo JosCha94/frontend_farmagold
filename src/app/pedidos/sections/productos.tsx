@@ -23,13 +23,15 @@ export default function Productos() {
       try {
         const res = await fetch(`http://127.0.0.1:8000/api/productos/listar`);
         if (!res.ok) {
-          throw new Error(`Error en la solicitud: ${res.statusText}`);
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
         const data = await res.json();
         setProductos(data.data);
       } catch (error) {
-        console.error('Error al obtener los datos:', error);
-        return {};
+        console.error('Error:', error);
+        alert('Hubo un error al listar los datos');
       }
     };
 

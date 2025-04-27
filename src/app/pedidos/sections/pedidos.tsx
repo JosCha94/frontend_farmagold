@@ -75,15 +75,18 @@ export default function Pedidos() {
       });
 
       if (!res.ok) {
-        throw new Error(`Error en la solicitud: ${res.statusText}`);
+        const errorData = await res.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || res.statusText);
       }
 
       const data = await res.json();
       console.log(data);
       setPedido([]);
       setCantidades({});
-    } catch (err) {
-      setError((err as Error).message);
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Hubo un error al hacer el pedido');
     }
   }
 

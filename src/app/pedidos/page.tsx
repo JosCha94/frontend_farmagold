@@ -30,7 +30,9 @@ async function getCategorias() {
     });
 
     if (!response.ok) {
-      throw new Error('Error al obtener los datos');
+      const errorData = await response.json(); // <-- leer detalle del error
+      console.error('Error del servidor:', errorData);
+      throw new Error(errorData.message || response.statusText);
     }
 
     const data = await response.json();
@@ -38,7 +40,7 @@ async function getCategorias() {
     return dataFiltrada || [];
 
   } catch (error) {
-    console.error('Error al obtener los datos:', error);
+    console.error('Error:', error);
     return [];
   }
 }

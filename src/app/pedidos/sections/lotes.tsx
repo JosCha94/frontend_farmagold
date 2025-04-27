@@ -38,21 +38,23 @@ export default function Lotes() {
   const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(
     null
   );
-  const [error, setError] = useState<string | null>(null);
+
 
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
       try {
         const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`);
         if (!res.ok) {
-          throw new Error(`Error en la solicitud: ${res.statusText}`);
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
         const data = await res.json();
         setLotes(data.data);
         // setMostrarLotes(true);
-      } catch (err) {
-        setError((err as Error).message);
-        console.log(error);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Hubo un error al listar los datos');
       }
     };
     if (productoId) {
@@ -65,12 +67,15 @@ export default function Lotes() {
       try {
         const res = await fetch("http://127.0.0.1:8000/api/presentaciones/listar");
         if (!res.ok) {
-          throw new Error(`Error en la solicitud: ${res.statusText}`);
+          const errorData = await res.json(); // <-- leer detalle del error
+          console.error('Error del servidor:', errorData);
+          throw new Error(errorData.message || res.statusText);
         }
         const data = await res.json();
         setPresentaciones(data.data);
-      } catch (err) {
-        setError((err as Error).message);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Hubo un error al listar los datos');
       }
     };
     fetchPresentaciones();
