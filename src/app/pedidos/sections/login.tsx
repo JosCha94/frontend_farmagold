@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import CrearCuenta from "./crear_cuenta";
 
 
 
@@ -10,9 +11,11 @@ export default function Login() {
   const { loged, setLoged } = useAuth();
   const [email, setEmail] = useState("joses2@example.com");
   const [password, setPassword] = useState("12345678");
+  const [estadoCrear, setEstadoCrear] = useState(false)
 
 
   const handleLogin = async () => {
+
     try {
       const res = await fetch("http://127.0.0.1:8000/api/login_client", {
         method: "POST",
@@ -36,19 +39,6 @@ export default function Login() {
       alert('Hubo un error al hacer login, verifica tu email y contraseña');
     }
   };
-
-  // Guardar el pedido en sessionStorage
-  // useEffect(() => {
-  //   const savedSesion = sessionStorage.getItem("sesion");
-
-  //   if (savedSesion) {
-  //     const parsedSesion = JSON.parse(savedSesion);
-  //     if (parsedSesion.user) {
-  //       setLoged(parsedSesion.user);
-  //     }
-  //   }
-  // }, []);
-
 
   const handleLogout = async () => {
     const confirmLogout = window.confirm("¿Estás seguro de que deseas cerrar sesión?");
@@ -82,28 +72,37 @@ export default function Login() {
   return (
     <>
       {loged == null ? (
-        <section className="pt-120 w-screen h-screen flex items-center justify-center">
+        <section className="pt-120 w-full h-screen flex items-center justify-center ">
           <h1 className="hidden">Pedidos</h1>
-          <div className="mx-auto w-300 flex flex-col gap-15">
-            <h2 className="text-30 text-center">Inicia sesión para continuar</h2>
-            <Input
-              type="email"
-              placeholder="Email"
-              className="h-45"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <Input
-              type="password"
-              placeholder="Password"
-              className="h-45"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <Button className="h-45" onClick={handleLogin}>Iniciar sesión</Button>
-          </div>
+          {estadoCrear == false ? (
+            <div className="mx-auto w-300 flex flex-col gap-15">
+              <h2 className="text-30 text-center">Inicia sesión para continuar</h2>
+              <Input
+                type="email"
+                placeholder="Email"
+                className="h-45"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <Input
+                type="password"
+                placeholder="Password"
+                className="h-45"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <Button className="h-45" onClick={handleLogin}>Iniciar sesión</Button>
+              <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(true)} >Crear cuenta</Button>
+            </div>
+          ) : (
+
+            <CrearCuenta setEstadoCrear={setEstadoCrear} />
+
+          )}
         </section>
+
       ) : (
+
         <Button className="h-45 absolute top-120 left-30" onClick={handleLogout}>Cerrar sesión</Button>
       )
       }

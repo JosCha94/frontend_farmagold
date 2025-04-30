@@ -12,20 +12,31 @@ export default {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+    container: {
+      center: true, // centra el container
+      padding: "1rem",
+      screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
+        "2xl": "1400px", // Puedes cambiar estos valores
+      },
+    },
     extend: {
       fontSize: {
-        sm: "calc(14)",
-        base: "calc(16)",
-        lg: "calc(18)",
-        xl: "calc(20)",
-        "2xl": "calc(22)",
-        "3xl": "calc(28)",
-        "4xl": "calc(32)",
-        "5xl": "calc(35)",
-        "6xl": "calc(42)",
-        "7xl": "calc(45)",
-        "8xl": "calc(48)",
-        "9xl": "calc(66)",
+        sm: calc(14),
+        base: calc(16),
+        lg: calc(18),
+        xl: calc(20),
+        "2xl": calc(22),
+        "3xl": calc(28),
+        "4xl": calc(32),
+        "5xl": calc(35),
+        "6xl": calc(42),
+        "7xl": calc(45),
+        "8xl": calc(48),
+        "9xl": calc(66),
       },
       colors: {
         background: "hsl(var(--background))",
@@ -83,5 +94,5 @@ export default {
       },
     },
   },
-  plugins: [calcPlugin, require("tailwindcss-animate")],
+  plugins: [calcPlugin],
 } satisfies Config;

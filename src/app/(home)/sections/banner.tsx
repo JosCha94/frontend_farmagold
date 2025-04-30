@@ -11,23 +11,26 @@ interface BannerProps {
 }
 export default function Banner({ lista }: BannerProps) {
   return (
-    <Carousel className="w-full">
-      <CarouselContent>
-        {lista.map((item, index) => (
-          <CarouselItem key={index}>
-            <Image
-              src={item}
-              alt={`Banner ${index + 1}`}
-              width={1000}
-              height={500}
-              className="w-full h-[100vh] object-cover"
-            ></Image>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
+    <div className="overflow-hidden">
+      <Carousel className="w-full">
+        <CarouselContent>
+          {lista.map((item, index) => (
+            <CarouselItem key={index}>
+              <Image
+                src={item}
+                alt={`Banner ${index + 1}`}
+                width={1000}
+                height={500}
+                className="w-screen h-screen object-cover"
+              />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
+    </div>
+
   )
 }
 
