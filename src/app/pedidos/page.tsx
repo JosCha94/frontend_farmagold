@@ -1,10 +1,5 @@
-// import Categorias from "./sections/categorias";
-// import Lotes from "./sections/lotes";
-// import Productos from "./sections/productos";
-// import Pedidos from "./sections/pedidos";
 import AreaCompra from "./sections/area_compra";
 import Login from "./sections/login";
-// import { useAuth } from "@/context/AuthContext";
 import type { Metadata } from "next";
 export const generateMetadata = (): Metadata => {
   const pageTitle = "Pedidos - Farmagold";
@@ -51,11 +46,8 @@ export default async function Page() {
   const categorias = await getCategorias();
   return (
     <section className="w-full overflow-x-hidden h-auto pb-60 ">
-
       <Login />
       <AreaCompra categorias={categorias} />
-
-
     </section>
   );
 

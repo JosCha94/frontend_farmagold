@@ -15,7 +15,7 @@ export const generateMetadata = (): Metadata => {
 
 async function getData() {
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/show_page/home,nosotros,contacto', {
+    const response = await fetch('http://127.0.0.1:8000/api/pages/show/home,nosotros,contacto', {
       headers: {
         'Content-Type': 'application/json',
       },
@@ -43,20 +43,31 @@ async function getData() {
 
 export default async function Page() {
   const formData = await getData();
+
+  const hasData =
+    formData.home &&
+    formData.nosotros &&
+    formData.contacto;
+
+  if (!hasData) {
+    return (
+      console.log("Error al cargar los datos. Por favor, verifica tu conexión con el servidor.")
+    );
+  }
   console.log("Datos enviados a Certificados:", formData.nosotros);
   return (
     <>
-      <Banner lista={Array.isArray(formData.home.imgBanner) ? formData.home.imgBanner : []} />
+      <Banner lista={Array.isArray(formData.home?.imgBanner) ? formData.home.imgBanner : []} />
       <div className="px-38">
         {/* ------------------ SERVICIOS --------------------- */}
 
-        <Servicios titulo={formData.home.tituloServicios || ''} lista={Array.isArray(formData.home.servicios) ? formData.home.servicios : []} />
+        <Servicios titulo={formData.home?.tituloServicios || ''} lista={Array.isArray(formData.home.servicios) ? formData.home.servicios : []} />
 
         {/* -------------------- CERTIFICADOS -------------------------*/}
 
         <Certificados
-          titulo={formData.nosotros.tituloCertificado || ''}
-          texto={formData.nosotros.textoCertificado || ''}
+          titulo={formData.nosotros?.tituloCertificado || ''}
+          texto={formData.nosotros?.textoCertificado || ''}
           lista={Array.isArray(formData.nosotros.imgCertificado)
             ? formData.nosotros.imgCertificado
             : []}

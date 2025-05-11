@@ -1,5 +1,5 @@
 'use client'
-// import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 interface Categoria {
   id: number;
@@ -13,7 +13,7 @@ interface CategoriasProps {
 }
 
 export default function Categorias({ categorias }: CategoriasProps) {
-  const { loged, setCategoriaId, setProductoId } = useAuth();
+  const { loged, categoriaId, setCategoriaId, setProductoId } = useAuth();
 
   if (loged === null) return null;
 
@@ -22,16 +22,18 @@ export default function Categorias({ categorias }: CategoriasProps) {
     <div className="flex justify-around gap-20 w-fit mx-auto">
       {categorias.length > 0 ? (
         categorias.map((categoria) => (
-          <button
+          <Button
             key={categoria.id}
-            className="categoria-btn"
+            variant={"silver"}
+            size={"silver"}
+            className={`categoria-btn h-30  ${categoriaId === categoria.id ? 'bg-silver' : ''}`}
             onClick={() => {
               setCategoriaId(categoria.id)
-              setProductoId(null)
+              setProductoId({ id: null, nombre: null })
             }}
           >
             {categoria.nombre}
-          </button>
+          </Button>
         ))
       ) : (
         <p>Cargando categorías...</p>

@@ -38,7 +38,9 @@ export function cn(...inputs: ClassValue[]) {
 export function borrarDePedido(
   id: number,
   setPedido: React.Dispatch<
-    React.SetStateAction<{ id: number; cantidad: number; subtotal: number }[]>
+    React.SetStateAction<
+      { id: number; cantidad: number; subtotal: number; producto: string }[]
+    >
   >,
   setCantidades: React.Dispatch<
     React.SetStateAction<{ [key: number]: { cantidad: number } }>
@@ -56,8 +58,11 @@ function agregarAlPedido(
   id: number,
   cantidad: number,
   subtotal: number,
+  producto: string,
   setPedido: React.Dispatch<
-    React.SetStateAction<{ id: number; cantidad: number; subtotal: number }[]>
+    React.SetStateAction<
+      { id: number; cantidad: number; subtotal: number; producto: string }[]
+    >
   >
 ) {
   setPedido((prev) => {
@@ -65,10 +70,10 @@ function agregarAlPedido(
     const existe = prev.find((item) => item.id === id);
     if (existe) {
       return prev.map((item) =>
-        item.id === id ? { ...item, cantidad, subtotal } : item
+        item.id === id ? { ...item, cantidad, subtotal, producto } : item
       );
     }
-    return [...prev, { id, cantidad, subtotal }];
+    return [...prev, { id, cantidad, subtotal, producto: "" }];
   });
 }
 
@@ -81,13 +86,16 @@ export function handleCantidadChange(
     }>
   >,
   precio: number,
+  producto: string,
   setPedido: React.Dispatch<
-    React.SetStateAction<{ id: number; cantidad: number; subtotal: number }[]>
+    React.SetStateAction<
+      { id: number; cantidad: number; subtotal: number; producto: string }[]
+    >
   >
 ) {
   setCantidades((prev) => ({
     ...prev,
     [id]: { cantidad }, // Actualiza la cantidad del producto específico
   }));
-  agregarAlPedido(id, cantidad, cantidad * precio, setPedido);
+  agregarAlPedido(id, cantidad, cantidad * precio, producto, setPedido);
 }

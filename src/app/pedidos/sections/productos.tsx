@@ -1,22 +1,20 @@
 'use client'
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/button";
 interface Producto {
   id: number;
   nombre: string;
   categoria: number;
 }
 
-// interface ProductosProps {
-//   categoriaId: number;
-//   setProductoId: React.Dispatch<React.SetStateAction<number | null>>;
-// }
 
 export default function Productos() {
-  const { loged, categoriaId, setProductoId } = useAuth();
+  const { loged, categoriaId, productoId, setProductoId } = useAuth();
   const [productos, setProductos] = useState<Producto[]>([]);
   const [buscarProductos, setBuscarProductos] = useState("");
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
+  // const [productoActivo, setProductoActivo] = useState<string | null>(null);
 
   useEffect(() => {
     const obtenerProductos = async () => {
@@ -38,7 +36,6 @@ export default function Productos() {
     obtenerProductos();
 
   }, []);
-
 
   useEffect(() => {
     let filtrados = [...productos];
@@ -84,12 +81,18 @@ export default function Productos() {
       <div className="flex justify-around gap-20 w-fit mt-120 mx-auto">
         {productosFiltrados.length > 0 ? (
           productosFiltrados.map((producto) => (
-            <button
+            <Button
               key={producto.id}
-              onClick={() => setProductoId(producto.id)}
+              variant={"silver"}
+              size={"silver"}
+              className={`${productoId?.nombre === producto.nombre ? 'bg-silver' : ''} h-30`}
+              onClick={() => {
+                setProductoId({ id: producto.id, nombre: producto.nombre });
+
+              }}
             >
               <h3>{producto.nombre}</h3>
-            </button>
+            </Button>
           ))
         ) : (
           <p>No hay productos disponibles</p>

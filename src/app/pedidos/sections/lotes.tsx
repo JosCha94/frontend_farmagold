@@ -6,10 +6,11 @@ import { useAuth } from "@/context/AuthContext";
 interface Lote {
   id: number;
   descripcion: string;
-  stock: number;
+  stock_disponible: number;
   vencimiento: string;
   precio_venta: number;
   id_Presentacion: number;
+  id_Marca: number
 }
 
 interface Presentacion {
@@ -17,17 +18,6 @@ interface Presentacion {
   nombre: string;
 }
 
-// interface LotesProps {
-//   productoId: number;
-//   // pedido: { id: number; cantidad: number; subtotal: number }[];
-//   // setPedido: React.Dispatch<
-//   //   React.SetStateAction<{ id: number; cantidad: number; subtotal: number }[]>
-//   // >;
-//   cantidades: { [key: number]: { cantidad: number } };
-//   setCantidades: React.Dispatch<
-//     React.SetStateAction<{ [key: number]: { cantidad: number } }>
-//   >;
-// }
 
 export default function Lotes() {
   const { loged, pedido, setPedido, productoId, cantidades,
@@ -57,8 +47,8 @@ export default function Lotes() {
         alert('Hubo un error al listar los datos');
       }
     };
-    if (productoId) {
-      obtenerLotes(productoId);
+    if (productoId?.id) {
+      obtenerLotes(productoId?.id);
     }
   }, [productoId]);
 
@@ -137,8 +127,9 @@ export default function Lotes() {
             <div key={lote.id} className="w-350">
               <p>{lote.descripcion}</p>
               <div>
-                <p>Stock disponible: {lote.stock}</p>
+                <p>Stock disponible: {lote.stock_disponible}</p>
                 <p>Vencimiento: {lote.vencimiento}</p>
+                <p>Marca: {lote.id_Marca}</p>
                 <p>Precio: {lote.precio_venta}</p>
                 <div className="flex items-center gap-20">
                   <p>Agregar al pedido:</p>
@@ -147,7 +138,7 @@ export default function Lotes() {
                     placeholder="0"
                     className="w-50 mt-10"
                     min="1"
-                    max={lote.stock}
+                    max={lote.stock_disponible}
                     value={
                       cantidades[lote.id]?.cantidad ??
                       pedido.find((item) => item.id === lote.id)?.cantidad ??
@@ -155,7 +146,7 @@ export default function Lotes() {
                     }
                     // value={cantidades[lote.id] || ""}
                     onChange={(e) =>
-                      handleCantidadChange(lote.id, Number(e.target.value), setCantidades, lote.precio_venta, setPedido)
+                      handleCantidadChange(lote.id, Number(e.target.value), setCantidades, lote.precio_venta, productoId.nombre ?? "", setPedido)
                     }
                   />
                   <p>

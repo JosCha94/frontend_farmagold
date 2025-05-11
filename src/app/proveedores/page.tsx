@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => {
 
 async function getData() {
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/show_page/proveedores', {
+    const response = await fetch('http://127.0.0.1:8000/api/pages/show/proveedores', {
       headers: {
         'Content-Type': 'application/json',
       },

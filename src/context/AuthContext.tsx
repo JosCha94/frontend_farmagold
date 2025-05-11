@@ -10,7 +10,14 @@ interface Pedido {
   id: number;
   cantidad: number;
   subtotal: number;
+  producto: string;
 }
+
+interface Producto {
+  id: number | null;
+  nombre: string | null;
+}
+
 
 interface AuthContextProps {
   loged: User | null;
@@ -19,8 +26,8 @@ interface AuthContextProps {
   setPedido: React.Dispatch<React.SetStateAction<Pedido[]>>;
   categoriaId: number | null;
   setCategoriaId: React.Dispatch<React.SetStateAction<number | null>>;
-  productoId: number | null;
-  setProductoId: React.Dispatch<React.SetStateAction<number | null>>;
+  productoId: Producto;
+  setProductoId: React.Dispatch<React.SetStateAction<Producto>>;
   cantidades: { [key: number]: { cantidad: number } };
   setCantidades: React.Dispatch<React.SetStateAction<{ [key: number]: { cantidad: number } }>>;
 }
@@ -33,16 +40,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [categoriaId, setCategoriaId] = useState<number | null>(
     null
   );
-  const [productoId, setProductoId] = useState<number | null>(
-    null
-  );
+  const [productoId, setProductoId] = useState<Producto>({
+    id: null,
+    nombre: null,
+  });
   const [cantidades, setCantidades] = useState<{ [key: number]: { cantidad: number } }>({});
-  // () => {
-  //   // Intentar recuperar del sessionStorage
-  //   const savedPedido = sessionStorage.getItem("pedido");
-  //   return savedPedido ? JSON.parse(savedPedido) : [];
-  // }
-  // );
 
 
   return (

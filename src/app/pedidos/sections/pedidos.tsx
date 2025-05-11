@@ -1,6 +1,7 @@
 'use client'
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+
 import {
   Dialog,
   DialogClose,
@@ -23,26 +24,14 @@ interface Lote {
   id_Presentacion: number;
 }
 
-// interface PedidosProps {
-
-//   cantidades: { [key: number]: { cantidad: number } };
-//   setCantidades: React.Dispatch<
-//     React.SetStateAction<{ [key: number]: { cantidad: number } }>
-//   >;
-// }
-
-
-
 export default function Pedidos() {
   const { loged, pedido, setPedido, cantidades, setCantidades } = useAuth();
   const [data, setData] = useState([]);
   const [error, setError] = useState<string | null>(null);
 
-
-
   const listarLotes = async () => {
     try {
-      const res = await fetch(`http://localhost:8000/api/lotes`);
+      const res = await fetch(`http://localhost:8000/api/lotes/listar`);
       if (!res.ok) {
         throw new Error(`Error en la solicitud: ${res.statusText}`);
       }
@@ -57,7 +46,78 @@ export default function Pedidos() {
 
   const realizarPedido = async () => {
     try {
+      // Paso 1: Reservar el stock
+      const reservaBody = {
+        lotes: pedido.map((item) => ({
+          lote: item.id,
+          cantidad: item.cantidad,
+        })),
+      };
 
+      const reservaRes = await fetch("http://127.0.0.1:8000/api/lotes/reservar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${loged?.token}`,
+        },
+        body: JSON.stringify(reservaBody),
+      });
+
+      if (!reservaRes.ok) {
+        const errorData = await reservaRes.json();
+        console.error("Error al reservar stock:", errorData);
+        throw new Error(errorData.message || "Error al reservar el stock");
+      }
+
+      const reservaData = await reservaRes.json();
+      console.log("Stock reservado:", reservaData);
+
+
+      // Paso 2: Pasarela de pago
+      const pagoBody = {
+        // amount: calcularTotal() * 100, // Convertir a centavos si es necesario
+        // currency: "USD", // Cambiar según la moneda que uses
+        // description: "Pago de pedido en Farmagold",
+        lotes: pedido.map((item) => ({
+          lote: item.id,
+          cantidad: item.cantidad,
+        })),
+      };
+
+      const pagoRes = await fetch("http://127.0.0.1:8000/api/lotes/simularCompra", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${loged?.token}`, // Token de autenticación para la pasarela de pago
+        },
+        body: JSON.stringify(pagoBody),
+      });
+
+      if (!pagoRes.ok) {
+        const errorData = await pagoRes.json();
+        console.error("Error en el pago:", errorData);
+
+        // Liberar el stock reservado si el pago falla
+        await fetch("http://127.0.0.1:8000/api/liberarStock", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${loged?.token}`,
+          },
+          body: JSON.stringify({
+            lotes: reservaBody.lotes,
+            estado: 1,
+          }),
+        });
+
+        throw new Error(errorData.message || "Error al procesar el pago");
+      }
+
+      const pagoData = await pagoRes.json();
+      console.log("Pago exitoso:", pagoData);
+
+
+      // Paso 3: Registrar la compra
       const body = {
         lotes: pedido.map((item) => ({
           lote: item.id,
@@ -65,7 +125,7 @@ export default function Pedidos() {
         })),
       };
 
-      const res = await fetch(`http://127.0.0.1:8000/api/registerCompraLote`, {
+      const res = await fetch(`http://127.0.0.1:8000/api/lotes/registerCompra`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -84,6 +144,17 @@ export default function Pedidos() {
       console.log(data);
       setPedido([]);
       setCantidades({});
+      await fetch("http://127.0.0.1:8000/api/liberarStock", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${loged?.token}`,
+        },
+        body: JSON.stringify({
+          lotes: reservaBody.lotes,
+          estado: 1,
+        }),
+      });
     } catch (error) {
       console.error('Error:', error);
       alert('Hubo un error al hacer el pedido');
@@ -100,8 +171,6 @@ export default function Pedidos() {
   });
 
   const calcularTotal = () => {
-    // console.log(subtotales);
-    // return Object.values(subtotales).reduce((total, actual) => total + actual.subtotal, 0);
     return pedido.reduce((total, item) => total + item.subtotal, 0);
   };
 
@@ -118,13 +187,13 @@ export default function Pedidos() {
           <DialogDescription className="hidden" />
         </DialogHeader>
 
-        <div className="w-screen flex md:flex-row flex-col overflow-y-auto bg-red-500">
+        <div className="w-screen flex md:flex-row flex-col overflow-y-auto bg-white">
           <div className="min-h-screen max-h-auto w-screen relative">
             {pedido.length > 0 ? (
               <>
                 {lotesConCantidad.map((lote) => (
                   <div key={lote.id}>
-                    <h2>ID: {lote.id}</h2>
+
                     <p>Descripción: {lote.descripcion}</p>
                     <p>Stock: {lote.stock}</p>
                     <p>Vencimiento: {lote.vencimiento}</p>
@@ -137,8 +206,14 @@ export default function Pedidos() {
                         min="1"
                         max={lote.stock}
                         value={cantidades[lote.id]?.cantidad ?? lote.cantidad}
-                        onChange={(e) =>
-                          handleCantidadChange(lote.id, Number(e.target.value), setCantidades, lote.precio_venta, setPedido)
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                          handleCantidadChange(
+                            lote.id,
+                            Number(e.target.value),
+                            setCantidades,
+                            lote.precio_venta,
+                            pedido.find((item) => item.id === lote.id)?.producto ?? "Producto no especificado",
+                            setPedido)
                         }
                       />
                     </p>

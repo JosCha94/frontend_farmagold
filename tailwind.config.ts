@@ -45,6 +45,7 @@ export default {
         white2: "#FCFCFC",
         negro: "#424242",
         green: "#00373C",
+        silver: "#CDCDCD",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
