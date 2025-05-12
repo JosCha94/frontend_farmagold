@@ -32,7 +32,7 @@ export default function Form() {
 	const handleGuardar = () => {
 		try {
 
-			console.log('Datos guardados con éxito:', formLibro);
+			// console.log('Datos guardados con éxito:', formLibro);
 			alert('Datos guardados con éxito');
 		} catch (error) {
 			console.error('Error al guardar los datos:', error);

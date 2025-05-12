@@ -33,7 +33,7 @@ export default function Login() {
 
       const data = await res.json();
       setLoged({ user: data.user, token: data.token });
-      console.log("Inicio de sesión exitoso:", data);
+      // console.log("Inicio de sesión exitoso:", data);
     } catch (error) {
       console.error('Error:', error);
       alert('Hubo un error al hacer login, verifica tu email y contraseña');
@@ -60,7 +60,7 @@ export default function Login() {
         }
 
         const data = await res.json();
-        console.log(data);
+        // console.log(data);
         setLoged(null);
       } catch (error) {
         console.error('Error:', error);

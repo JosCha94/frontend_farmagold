@@ -29,7 +29,7 @@ async function getData() {
     }
 
     const data = await response.json();
-    console.log('Datos guardados con éxito:', data);
+    // console.log('Datos guardados con éxito:', data);
     return {
       home: JSON.parse(data[1]?.contenido || "{}"),
       nosotros: JSON.parse(data[2]?.contenido || "{}"),
@@ -54,7 +54,7 @@ export default async function Page() {
       console.log("Error al cargar los datos. Por favor, verifica tu conexión con el servidor.")
     );
   }
-  console.log("Datos enviados a Certificados:", formData.nosotros);
+  // console.log("Datos enviados a Certificados:", formData.nosotros);
   return (
     <>
       <Banner lista={Array.isArray(formData.home?.imgBanner) ? formData.home.imgBanner : []} />

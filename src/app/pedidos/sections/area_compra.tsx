@@ -20,7 +20,7 @@ export default function AreaCompra({ categorias }: { categorias: Categoria[] }) 
   }
 
   return (
-    <section className="container pt-120 min-h-screen max-h-auto">
+    <section className="container pt-120 min-h-screen max-h-auto ">
       <Categorias categorias={categorias} />
       <Productos />
       <Lotes />

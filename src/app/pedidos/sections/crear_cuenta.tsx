@@ -40,7 +40,7 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
       setRazon(datos.data.nombre_o_razon_social);
       setDireccion(datos.data.direccion_completa);
       setCondicion(datos.data.condicion);
-      console.log("Exito:", datos.data);
+      // console.log("Exito:", datos.data);
     } catch (error) {
       console.error('Error:', error);
       alert('Hubo un error ');
