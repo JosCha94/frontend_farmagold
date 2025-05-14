@@ -2,22 +2,26 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import Swal from 'sweetalert2';
 
 interface Props {
   setEstadoCrear: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export default function CrearCuenta({ setEstadoCrear }: Props) {
-  const [name, setName] = useState("joses2@example.com");
-  const [email, setEmail] = useState("joses2@example.com");
-  const [password, setPassword] = useState("12345678");
-  const [ruc, setRuc] = useState("20538247490");
-  const [comercial, setComercial] = useState("");
-  const [razon, setRazon] = useState("");
-  const [direccion, setDireccion] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    email: "joses3@example.com",
+    password: "",
+    ruc: "",
+    comercial: "",
+    razon: "",
+    direccion: "",
+  });
+  const [valid_ruc, setValid_ruc] = useState('20538247490');
   const [condicion, setCondicion] = useState("")
   const token = '5b49cc5675ba840b3c940d2bfbf67bbce3e064dbfc9677a5303815017fa4d660';
-
+  // RUC --- 20538247490
   const obtenerDatosRuc = async () => {
     try {
       const res = await fetch("https://apiperu.dev/api/ruc", {
@@ -26,7 +30,8 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`,
         },
-        body: JSON.stringify({ ruc }),
+        body: JSON.stringify({ ruc: valid_ruc }),
+
       });
 
       if (!res.ok) {
@@ -36,82 +41,165 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
       }
 
       const datos = await res.json();
-      setComercial(datos.data.nombre_o_razon_social);
-      setRazon(datos.data.nombre_o_razon_social);
-      setDireccion(datos.data.direccion_completa);
+      setForm({
+        ...form,
+        ruc: valid_ruc,
+        comercial: datos.data.nombre_o_razon_social,
+        razon: datos.data.nombre_o_razon_social,
+        direccion: datos.data.direccion_completa,
+      });
       setCondicion(datos.data.condicion);
       // console.log("Exito:", datos.data);
     } catch (error) {
       console.error('Error:', error);
-      alert('Hubo un error ');
+      Swal.fire('Error', 'Hubo un error al consultar el RUC', 'error');
+
     }
   }
 
   const crearCuenta = async () => {
     try {
-      const res = await fetch("http://")
+      const body = {
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        nombre_comercial: form.comercial,
+        ruc: form.ruc,
+        razon_social: form.razon,
+        direccion: form.direccion,
+      };
+      const res = await fetch("http://127.0.0.1:8000/api/user/register_client", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
 
-    } catch { }
+      if (!res.ok) {
+        const errorData = await res.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || res.statusText);
+      }
+
+      const datos = await res.json();
+      // console.log("Exito:", datos.message)
+      Swal.fire('¡Éxito!', datos.message, 'success');
+    } catch (error) {
+      console.error('Error:', error);
+      let mensaje = 'Ocurrió un error inesperado';
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('email')) {
+          mensaje = 'Ya existe ese email.';
+        } else if (error.message.toLowerCase().includes('ruc')) {
+          mensaje = 'El cliente ya está registrado.';
+        } else {
+          mensaje = error.message;
+        }
+      }
+      Swal.fire('Error', mensaje, 'error');
+    }
   }
 
   return (
-    <div className="mx-auto w-300 flex flex-col gap-15">
-      <h2 className="text-30 text-center">Crear una cuenta</h2>
 
-      <Input
-        type="text"
-        placeholder="Nombre"
-        className="h-45"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <Input
-        type="email"
-        placeholder="Email"
-        className="h-45"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Input
-        type="password"
-        placeholder="Password"
-        className="h-45"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <Input
-        type="text"
-        placeholder="Ruc"
-        className="h-45"
-        value={ruc}
-        onChange={(e) => setRuc(e.target.value)}
-      />
-      <Input
-        type="text"
-        placeholder="Nombre comercial"
-        className="h-45"
-        value={comercial || ""}
-        disabled
-      />
-      <Input
-        type="text"
-        placeholder="Razon social"
-        className="h-45"
-        value={razon || ""}
-        disabled
-      />
-      <Input
-        type="text"
-        placeholder="Dirección"
-        className="h-45"
-        value={direccion || ""}
-        disabled
-      />
-      <Button className="h-45"
-        onClick={condicion == 'HABIDO' ? () => crearCuenta : obtenerDatosRuc}>
-        {condicion == 'HABIDO' ? 'Crear Cuenta' : 'Validar RUC'}</Button>
-      <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(false)} >Iniciar Sessión</Button>
-    </div>
+
+    <form onSubmit={(event) => {
+      event.preventDefault();
+    }}>
+      <div className="mx-auto w-300 flex flex-col gap-15">
+        <h2 className="text-30 text-center">Crear una cuenta</h2>
+
+        {!form.ruc && (
+          <Input
+            type="text"
+            placeholder="Ruc"
+            className="h-45"
+            minLength={11}
+            maxLength={11}
+            value={valid_ruc}
+            onChange={(e) => setValid_ruc(e.target.value)}
+            required
+          />
+        )}
+        {form.ruc && (
+          <>
+            <Input
+              type="text"
+              placeholder="Nombre"
+              className="h-45"
+              value={form.name}
+              onChange={(e) => {
+                const sanitizedValue = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
+                setForm({ ...form, name: sanitizedValue });
+              }}
+              required
+            />
+            <Input
+              type="email"
+              placeholder="Email"
+              className="h-45"
+              pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              required
+            />
+            <Input
+              type="password"
+              placeholder="Password"
+              className="h-45"
+              minLength={8}
+              maxLength={20}
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              required
+            />
+            <Input
+              type="text"
+              placeholder="Ruc"
+              className="h-45"
+              minLength={11}
+              maxLength={11}
+              value={form.ruc}
+              disabled
+            />
+            <Input
+              type="text"
+              placeholder="Nombre comercial"
+              className="h-45"
+              value={form.comercial}
+              disabled
+            />
+            <Input
+              type="text"
+              placeholder="Razon social"
+              className="h-45"
+              value={form.razon}
+              disabled
+            />
+            <Input
+              type="text"
+              placeholder="Dirección"
+              className="h-45"
+              value={form.direccion}
+              disabled
+            />
+          </>
+        )}
+        <Button className="h-45"
+          onClick={() => {
+            if (condicion == 'HABIDO') {
+              const camposCompletos = Object.values(form).every(valor => valor.trim() !== "");
+              if (camposCompletos) crearCuenta();
+            } else {
+              if (valid_ruc.trim() !== "") obtenerDatosRuc();
+            }
+          }}>
+          {condicion == 'HABIDO' ? 'Crear Cuenta' : 'Validar RUC'}</Button>
+        <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(false)} > <span className="text-xl">{'←'}</span>
+          Iniciar Sessión</Button>
+      </div>
+    </form >
   )
 };
 

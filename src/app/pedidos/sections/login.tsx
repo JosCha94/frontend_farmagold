@@ -60,7 +60,7 @@ export default function Login() {
         }
 
         const data = await res.json();
-        // console.log(data);
+        console.log(data);
         setLoged(null);
       } catch (error) {
         console.error('Error:', error);
@@ -92,7 +92,8 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
               />
               <Button className="h-45" onClick={handleLogin}>Iniciar sesión</Button>
-              <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(true)} >Crear cuenta</Button>
+              <Button variant={'link'} className="mt-20 flex items-center gap-5 hover:no-underline py-5 px-10 " onClick={() => setEstadoCrear(true)} >Crear cuenta  <span className="text-xl">{'→'}</span>
+              </Button>
             </div>
           ) : (
 
