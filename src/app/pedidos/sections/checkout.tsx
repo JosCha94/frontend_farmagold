@@ -4,6 +4,8 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
+// import FormEnvio from "./form_envio";
+
 
 const stripePromise = loadStripe('pk_test_51RNeDFHCR51ireaQAJPmizT651W4o7DODrv4N1KwIWwxX0gQAUxJ0E5zjua9uBnBHnKeuPcKIzJTs4uCy3Vi9cNt00plf0NGh7');
 
@@ -16,6 +18,15 @@ export default function Checkout({ monto, onSuccess }: Props) {
   const { loged, pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  // const [dataEnvio, setDataEnvio] = useState({
+  //   direccion: "",
+  //   departamento: "",
+  //   provincia: "",
+  //   distrito: "",
+  //   referencia: "",
+  //   telefono: "",
+  // });
+
 
   const crearIntentoDePago = async () => {
     if (isLoading) return;
@@ -122,6 +133,20 @@ export default function Checkout({ monto, onSuccess }: Props) {
       if (result.error) {
         alert('Error: ' + result.error.message);
       } else if (result.paymentIntent?.status === 'succeeded') {
+        console.log(result.paymentIntent);
+        // const pago = {
+        //   metodo: result.paymentIntent?.payment_method,
+        //   monto: result.paymentIntent?.amount,
+        //   estado: result.paymentIntent?.status,
+        //   codigo_transaccion: result.paymentIntent?.id,
+        // };
+        // const envio = {
+        //   direccion: 'calle',
+        //   departamento: 'departamento',
+        //   referencia: 'referencia',
+        //   telefono: 'telefono',
+        // }
+
         await registrarCompra();
       }
     };
@@ -139,9 +164,14 @@ export default function Checkout({ monto, onSuccess }: Props) {
   return (
     <div className="mt-10">
       {!clientSecret && monto > 0 && (
-        <Button variant={'silver'} size={'silver'} className=" text-black text-14 px-4 py-2 rounded" onClick={crearIntentoDePago}>
-          Realizar Pedido
-        </Button>
+        <>
+
+
+          {/* <FormEnvio setDataEnvio={setDataEnvio} /> */}
+          <Button variant={'silver'} size={'silver'} className=" text-black text-14 px-4 py-2 rounded" onClick={crearIntentoDePago}>
+            Realizar Pedido
+          </Button>
+        </>
       )}
 
       {clientSecret && (

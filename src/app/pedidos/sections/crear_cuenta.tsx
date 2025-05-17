@@ -92,7 +92,7 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
         if (error.message.toLowerCase().includes('email')) {
           mensaje = 'Ya existe ese email.';
         } else if (error.message.toLowerCase().includes('ruc')) {
-          mensaje = 'El cliente ya está registrado.';
+          mensaje = 'Este Ruc ya está registrado, pongase en contacto con nosotros si es dueño de ese Ruc.';
         } else {
           mensaje = error.message;
         }

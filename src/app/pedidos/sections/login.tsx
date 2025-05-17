@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import CrearCuenta from "./crear_cuenta";
+import Swal from 'sweetalert2';
 
 
 
@@ -17,7 +18,7 @@ export default function Login() {
   const handleLogin = async () => {
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/login_client", {
+      const res = await fetch("http://127.0.0.1:8000/api/user/login_client", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -36,16 +37,24 @@ export default function Login() {
       // console.log("Inicio de sesión exitoso:", data);
     } catch (error) {
       console.error('Error:', error);
-      alert('Hubo un error al hacer login, verifica tu email y contraseña');
+      Swal.fire('Error', 'Hubo un error al hacer login, verifica tu email y contraseña', 'error');
+
     }
   };
 
   const handleLogout = async () => {
-    const confirmLogout = window.confirm("¿Estás seguro de que deseas cerrar sesión?");
-    if (confirmLogout) {
+    const confirmLogout = await Swal.fire({
+      title: '¿Estás seguro?',
+      text: '¿Deseas cerrar sesión?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, cerrar sesión',
+      cancelButtonText: 'Cancelar',
+    });
+    if (confirmLogout.isConfirmed) {
       try {
 
-        const res = await fetch("http://127.0.0.1:8000/api/logout_user", {
+        const res = await fetch("http://127.0.0.1:8000/api/user/logout", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -64,7 +73,8 @@ export default function Login() {
         setLoged(null);
       } catch (error) {
         console.error('Error:', error);
-        alert('Hubo un error al hacer logout, intenta nuevamente');
+        Swal.fire('Error', 'Hubo un error al hacer logout, intenta nuevamente', 'error');
+
       }
     }
   };

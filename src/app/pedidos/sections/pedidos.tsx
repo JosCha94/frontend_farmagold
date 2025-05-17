@@ -136,7 +136,7 @@ export default function Pedidos() {
             )}
 
             <div>
-              <DialogClose className="top-[-70] right-10 text-white absolute" asChild>
+              <DialogClose className="top-[-70] right-10 text-black absolute" asChild>
                 <button className="text-30 font-bold">X</button>
               </DialogClose>
             </div>
