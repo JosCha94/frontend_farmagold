@@ -91,7 +91,7 @@ export default function Productos() {
 
               }}
             >
-              <h3>{producto.nombre}</h3>
+              {producto.nombre}
             </Button>
           ))
         ) : (

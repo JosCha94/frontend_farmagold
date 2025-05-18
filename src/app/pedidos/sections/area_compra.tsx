@@ -6,6 +6,7 @@ import Productos from "./productos";
 import Lotes from "./lotes";
 import Pedidos from "./pedidos";
 
+
 interface Categoria {
   id: number;
   nombre: string;

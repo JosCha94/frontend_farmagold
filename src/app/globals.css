@@ -66,12 +66,16 @@ p {
   @apply font-medium text-17;
 }
 
+h3 {
+  @apply md:text-36 text-20 leading-[104%] font-semibold;
+}
+
 h2 {
-  @apply text-56 leading-[104%] font-semibold;
+  @apply md:text-56 text-40 leading-[104%] font-semibold;
 }
 
 h1 {
-  @apply leading-[104%] text-80 font-semibold text-white;
+  @apply leading-[104%] md:text-80 text-60 font-semibold text-white;
 }
 
 @layer base {

@@ -4,7 +4,8 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-// import FormEnvio from "./form_envio";
+import FormEnvio from "./form_envio";
+import Swal from 'sweetalert2';
 
 
 const stripePromise = loadStripe('pk_test_51RNeDFHCR51ireaQAJPmizT651W4o7DODrv4N1KwIWwxX0gQAUxJ0E5zjua9uBnBHnKeuPcKIzJTs4uCy3Vi9cNt00plf0NGh7');
@@ -18,15 +19,23 @@ export default function Checkout({ monto, onSuccess }: Props) {
   const { loged, pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  // const [dataEnvio, setDataEnvio] = useState({
-  //   direccion: "",
-  //   departamento: "",
-  //   provincia: "",
-  //   distrito: "",
-  //   referencia: "",
-  //   telefono: "",
-  // });
+  const [dataEnvio, setDataEnvio] = useState({
+    direccion: "",
+    referencia: "",
+    departamento: { id: 0, nombre: "" },
+    provincia: { id: 0, nombre: "" },
+    distrito: { id: 0, nombre: "" },
+    telefono: "",
+  });
 
+
+
+  interface DataPago {
+    metodo: string;
+    monto: number;
+    estado: string;
+    codigo_transaccion: string;
+  }
 
   const crearIntentoDePago = async () => {
     if (isLoading) return;
@@ -69,18 +78,29 @@ export default function Checkout({ monto, onSuccess }: Props) {
 
     } catch (error) {
       console.error("Error:", error);
-      alert("Hubo un error al procesar el pedido");
+      Swal.fire('Error', 'Hubo un error al procesar el pedido', 'error');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const registrarCompra = async () => {
+  const registrarCompra = async (dataPago: DataPago) => {
     const body = {
       lotes: pedido.map((item) => ({
         lote: item.id,
         cantidad: item.cantidad,
       })),
+      envio: {
+        direccion: dataEnvio.departamento + '-' + dataEnvio.provincia + '-' + dataEnvio.distrito + '-' + dataEnvio.direccion,
+        referencia: dataEnvio.referencia,
+        telefono: dataEnvio.telefono,
+      },
+      pago: {
+        metodo: dataPago.metodo,
+        monto: dataPago.monto,
+        estado: dataPago.estado,
+        codigo_transaccion: dataPago.codigo_transaccion,
+      }
     };
 
     const res = await fetch(`http://127.0.0.1:8000/api/lotes/registerCompra`, {
@@ -109,7 +129,7 @@ export default function Checkout({ monto, onSuccess }: Props) {
       }),
     });
 
-    alert("Compra exitosa");
+    Swal.fire('¡Éxito!', 'Compra exitosa', 'success');
     setPedido([]);
     setCantidades({});
     onSuccess?.();
@@ -131,33 +151,39 @@ export default function Checkout({ monto, onSuccess }: Props) {
       });
 
       if (result.error) {
-        alert('Error: ' + result.error.message);
+        Swal.fire('Error', result.error.message, 'error');
       } else if (result.paymentIntent?.status === 'succeeded') {
-        console.log(result.paymentIntent);
-        // const pago = {
-        //   metodo: result.paymentIntent?.payment_method,
-        //   monto: result.paymentIntent?.amount,
-        //   estado: result.paymentIntent?.status,
-        //   codigo_transaccion: result.paymentIntent?.id,
-        // };
-        // const envio = {
-        //   direccion: 'calle',
-        //   departamento: 'departamento',
-        //   referencia: 'referencia',
-        //   telefono: 'telefono',
-        // }
-
-        await registrarCompra();
+        // console.log(result.paymentIntent.payment_method);
+        const tipoMetodo = result.paymentIntent?.payment_method_types?.[0] || '';
+        const Pago = {
+          metodo: tipoMetodo,
+          monto: result.paymentIntent?.amount,
+          estado: result.paymentIntent?.status,
+          codigo_transaccion: result.paymentIntent?.id,
+        }
+        await registrarCompra(Pago);
       }
     };
 
     return (
       <form onSubmit={handleSubmit}>
+        <h3 className="my-20">Datos del Pago</h3>
         <PaymentElement />
-        <button type="submit" disabled={!stripe}>
+        <Button variant={'silver2'} size={'silver'} className="w-full h-60 mt-20" type="submit" disabled={!stripe}>
           Pagar ${monto}
-        </button>
+        </Button>
       </form>
+    );
+  };
+
+  const validarDataEnvio = () => {
+    return (
+      dataEnvio.direccion.trim() !== "" &&
+      dataEnvio.referencia.trim() !== "" &&
+      dataEnvio.telefono.trim() !== "" &&
+      dataEnvio.departamento && dataEnvio.departamento.nombre &&
+      dataEnvio.provincia && dataEnvio.provincia.nombre &&
+      dataEnvio.distrito && dataEnvio.distrito.nombre
     );
   };
 
@@ -165,10 +191,17 @@ export default function Checkout({ monto, onSuccess }: Props) {
     <div className="mt-10">
       {!clientSecret && monto > 0 && (
         <>
+          <FormEnvio dataEnvio={dataEnvio} setDataEnvio={setDataEnvio} />
 
-
-          {/* <FormEnvio setDataEnvio={setDataEnvio} /> */}
-          <Button variant={'silver'} size={'silver'} className=" text-black text-14 px-4 py-2 rounded" onClick={crearIntentoDePago}>
+          <Button variant={'silver2'} size={'silver'} className=" text-black text-14 px-8 !py-8 rounded mt-20 !border-1 !border-solid !border-black"
+            onClick={() => {
+              if (validarDataEnvio()) {
+                crearIntentoDePago();
+              } else {
+                Swal.fire('Advertencia', 'Por favor, completa todos los campos de envío.', 'warning');
+              }
+            }}
+          >
             Realizar Pedido
           </Button>
         </>

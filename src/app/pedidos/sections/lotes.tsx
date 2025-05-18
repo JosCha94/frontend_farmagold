@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { borrarDePedido, handleCantidadChange } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/button";
 
 interface Lote {
   id: number;
@@ -101,22 +102,27 @@ export default function Lotes() {
       />
 
       <div className="flex gap-10 mt-20 mb-4">
-        <button
+        <Button
+          variant={"silver"}
+          size={"silver"}
           onClick={() => setFiltroPresentacion(null)}
-          className="px-4 py-2 bg-gray-300 rounded"
+          className={`px-8 ${filtroPresentacion == null ? 'bg-gray-300' : 'bg-transparent'} rounded`}
         >
           Todos
-        </button>
+        </Button>
         {presentacionesLotes.map((id) => {
           const presentacion = presentaciones.find((p) => p.id === id);
           return (
-            <button
+            <Button
               key={id}
+              variant={"silver"}
+              size={"silver"}
               onClick={() => setFiltroPresentacion(id)}
-              className="px-4 py-2 bg-blue-500 text-white rounded"
+              // className="px-4 py-2 bg-blue-500 text-white rounded"
+              className={`${presentacion?.id === filtroPresentacion ? 'bg-silver' : ''} h-30`}
             >
               {presentacion ? presentacion.nombre : "Desconocida"}
-            </button>
+            </Button>
           );
         })}
       </div>
