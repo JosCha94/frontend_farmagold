@@ -21,6 +21,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:no-underline",
         silver: "bg-transparent text-primary shadow hover:bg-silver/90",
         silver2: "bg-silver text-black/80 shadow hover:text-white/90",
+        delete: "text-red-500 px-10 py-4 mt-10 rounded hover:border-1 hover:border-solid hover:border-red-500",
       },
       size: {
         default: "h-9 px-4 py-2",

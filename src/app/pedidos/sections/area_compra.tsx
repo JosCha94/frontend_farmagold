@@ -4,7 +4,9 @@ import { useAuth } from "@/context/AuthContext";
 import Categorias from "./categorias";
 import Productos from "./productos";
 import Lotes from "./lotes";
-import Pedidos from "./pedidos";
+import Pedido from "./pedidos";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 
 interface Categoria {
@@ -14,18 +16,24 @@ interface Categoria {
 }
 
 export default function AreaCompra({ categorias }: { categorias: Categoria[] }) {
-  const { loged } = useAuth();
-
+  const { loged, pedido } = useAuth();
+  const [verPedido, setVerPedido] = useState(false);
   if (!loged) {
     return '';
   }
 
   return (
-    <section className="container pt-120 min-h-screen max-h-auto ">
+    <section className="container pt-120 min-h-screen max-h-auto relative">
       <Categorias categorias={categorias} />
       <Productos />
       <Lotes />
-      <Pedidos />
+      {pedido.length > 0 ? (
+        <Button variant="default" className=" h-45 fixed top-100 right-30"
+          onClick={() => setVerPedido(true)}>Ver Pedido</Button>
+      ) : ('')}
+      {verPedido ? (
+        <Pedido verPedido={verPedido} setVerPedido={setVerPedido} />
+      ) : ('')}
     </section>
   );
 }

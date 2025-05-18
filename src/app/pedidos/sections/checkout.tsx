@@ -6,16 +6,16 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import FormEnvio from "./form_envio";
 import Swal from 'sweetalert2';
+import Image from "next/image";
 
 
 const stripePromise = loadStripe('pk_test_51RNeDFHCR51ireaQAJPmizT651W4o7DODrv4N1KwIWwxX0gQAUxJ0E5zjua9uBnBHnKeuPcKIzJTs4uCy3Vi9cNt00plf0NGh7');
 
 interface Props {
   monto: number;
-  onSuccess?: () => void;
 }
 
-export default function Checkout({ monto, onSuccess }: Props) {
+export default function Checkout({ monto }: Props) {
   const { loged, pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,6 +76,8 @@ export default function Checkout({ monto, onSuccess }: Props) {
       const data = await res.json();
       setClientSecret(data.clientSecret);
 
+      console.log("Client Secret:", dataEnvio.departamento);
+
     } catch (error) {
       console.error("Error:", error);
       Swal.fire('Error', 'Hubo un error al procesar el pedido', 'error');
@@ -85,54 +87,61 @@ export default function Checkout({ monto, onSuccess }: Props) {
   };
 
   const registrarCompra = async (dataPago: DataPago) => {
-    const body = {
-      lotes: pedido.map((item) => ({
-        lote: item.id,
-        cantidad: item.cantidad,
-      })),
-      envio: {
-        direccion: dataEnvio.departamento + '-' + dataEnvio.provincia + '-' + dataEnvio.distrito + '-' + dataEnvio.direccion,
-        referencia: dataEnvio.referencia,
-        telefono: dataEnvio.telefono,
-      },
-      pago: {
-        metodo: dataPago.metodo,
-        monto: dataPago.monto,
-        estado: dataPago.estado,
-        codigo_transaccion: dataPago.codigo_transaccion,
+    setIsLoading(true);
+    try {
+      const body = {
+        lotes: pedido.map((item) => ({
+          lote: item.id,
+          cantidad: item.cantidad,
+        })),
+        envio: {
+          direccion: dataEnvio.departamento.nombre + '-' + dataEnvio.provincia.nombre + '-' + dataEnvio.distrito.nombre + '-' + dataEnvio.direccion,
+          referencia: dataEnvio.referencia,
+          telefono: dataEnvio.telefono,
+        },
+        pago: {
+          metodo: dataPago.metodo,
+          monto: dataPago.monto,
+          estado: dataPago.estado,
+          codigo_transaccion: dataPago.codigo_transaccion,
+        }
+      };
+
+      const res = await fetch(`http://127.0.0.1:8000/api/lotes/registerCompra`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${loged?.token}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || res.statusText);
       }
-    };
 
-    const res = await fetch(`http://127.0.0.1:8000/api/lotes/registerCompra`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${loged?.token}`,
-      },
-      body: JSON.stringify(body),
-    });
+      await fetch("http://127.0.0.1:8000/api/liberarStock", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${loged?.token}`,
+        },
+        body: JSON.stringify({
+          lotes: body.lotes,
+          estado: 1,
+        }),
+      });
 
-    if (!res.ok) {
-      const errorData = await res.json();
-      throw new Error(errorData.message || res.statusText);
+      Swal.fire('¡Éxito!', 'Compra exitosa', 'success');
+      setPedido([]);
+      setCantidades({});
+    } catch (error) {
+      console.error('Error:', error);
+      Swal.fire('Error', 'Hubo un error al registrar la compra', 'error');
+    } finally {
+      setIsLoading(false);
     }
-
-    await fetch("http://127.0.0.1:8000/api/liberarStock", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${loged?.token}`,
-      },
-      body: JSON.stringify({
-        lotes: body.lotes,
-        estado: 1,
-      }),
-    });
-
-    Swal.fire('¡Éxito!', 'Compra exitosa', 'success');
-    setPedido([]);
-    setCantidades({});
-    onSuccess?.();
   };
 
   const appearance = { theme: 'stripe' as const };
@@ -153,7 +162,6 @@ export default function Checkout({ monto, onSuccess }: Props) {
       if (result.error) {
         Swal.fire('Error', result.error.message, 'error');
       } else if (result.paymentIntent?.status === 'succeeded') {
-        // console.log(result.paymentIntent.payment_method);
         const tipoMetodo = result.paymentIntent?.payment_method_types?.[0] || '';
         const Pago = {
           metodo: tipoMetodo,
@@ -211,6 +219,18 @@ export default function Checkout({ monto, onSuccess }: Props) {
         <Elements stripe={stripePromise} options={{ clientSecret, appearance }}>
           <CheckoutFormInner />
         </Elements>
+      )}
+
+      {isLoading && (
+        <div className="flex justify-center items-center">
+          <Image
+            src="/loading.gif"
+            alt="Loading..."
+            width={100}
+            height={100}
+            className="w-50 h-50 mt-20"
+          />
+        </div>
       )}
     </div>
   );
