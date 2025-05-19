@@ -115,7 +115,7 @@ export default function Pedido({ verPedido, setVerPedido }: Props) {
                 <p className="text-16 font-semibold">Total a pagar = {calcularTotal()} </p>
               </div>
               <div className="md:w-[30%] w-full">
-                <Checkout monto={calcularTotal()} />
+                <Checkout setVerPedido={setVerPedido} monto={calcularTotal()} />
               </div>
             </>
           ) : (

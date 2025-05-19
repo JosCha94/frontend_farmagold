@@ -1,5 +1,5 @@
 'use client';
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "@/context/AuthContext";
@@ -12,10 +12,11 @@ import Image from "next/image";
 const stripePromise = loadStripe('pk_test_51RNeDFHCR51ireaQAJPmizT651W4o7DODrv4N1KwIWwxX0gQAUxJ0E5zjua9uBnBHnKeuPcKIzJTs4uCy3Vi9cNt00plf0NGh7');
 
 interface Props {
+  setVerPedido: React.Dispatch<React.SetStateAction<boolean>>
   monto: number;
 }
 
-export default function Checkout({ monto }: Props) {
+export default function Checkout({ setVerPedido, monto }: Props) {
   const { loged, pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -27,7 +28,21 @@ export default function Checkout({ monto }: Props) {
     distrito: { id: 0, nombre: "" },
     telefono: "",
   });
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+
+  useEffect(() => {
+    if (clientSecret) {
+      // Cuando se genera el clientSecret, inicia el temporizador de 10 minutos
+      timerRef.current = setTimeout(() => {
+        setVerPedido(false);
+      }, 600000); // 10 minutos en ms
+    }
+    // Limpia el temporizador si el componente se desmonta o clientSecret cambia
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [clientSecret]);
 
 
   interface DataPago {
@@ -38,6 +53,7 @@ export default function Checkout({ monto }: Props) {
   }
 
   const crearIntentoDePago = async () => {
+
     if (isLoading) return;
     setIsLoading(true);
     try {
@@ -87,7 +103,6 @@ export default function Checkout({ monto }: Props) {
   };
 
   const registrarCompra = async (dataPago: DataPago) => {
-    setIsLoading(true);
     try {
       const body = {
         lotes: pedido.map((item) => ({
@@ -139,8 +154,6 @@ export default function Checkout({ monto }: Props) {
     } catch (error) {
       console.error('Error:', error);
       Swal.fire('Error', 'Hubo un error al registrar la compra', 'error');
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -152,24 +165,34 @@ export default function Checkout({ monto }: Props) {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      if (!stripe || !elements) return;
 
-      const result = await stripe.confirmPayment({
-        elements,
-        redirect: 'if_required',
-      });
+      try {
 
-      if (result.error) {
-        Swal.fire('Error', result.error.message, 'error');
-      } else if (result.paymentIntent?.status === 'succeeded') {
-        const tipoMetodo = result.paymentIntent?.payment_method_types?.[0] || '';
-        const Pago = {
-          metodo: tipoMetodo,
-          monto: result.paymentIntent?.amount,
-          estado: result.paymentIntent?.status,
-          codigo_transaccion: result.paymentIntent?.id,
+        if (!stripe || !elements) return;
+
+        const result = await stripe.confirmPayment({
+          elements,
+          redirect: 'if_required',
+        });
+
+        if (result.error) {
+          Swal.fire('Error', result.error.message, 'error');
+        } else if (result.paymentIntent?.status === 'succeeded') {
+          setIsLoading(true);
+          const tipoMetodo = result.paymentIntent?.payment_method_types?.[0] || '';
+          const Pago = {
+            metodo: tipoMetodo,
+            monto: result.paymentIntent?.amount,
+            estado: result.paymentIntent?.status,
+            codigo_transaccion: result.paymentIntent?.id,
+          }
+          await registrarCompra(Pago);
         }
-        await registrarCompra(Pago);
+      } catch (error) {
+        console.error('Error:', error);
+        Swal.fire('Error', 'Hubo un error al procesar el pago', 'error');
+      } finally {
+        setIsLoading(false); // Desactivar loading al final del proceso
       }
     };
 
@@ -177,9 +200,18 @@ export default function Checkout({ monto }: Props) {
       <form onSubmit={handleSubmit}>
         <h3 className="my-20">Datos del Pago</h3>
         <PaymentElement />
-        <Button variant={'silver2'} size={'silver'} className="w-full h-60 mt-20" type="submit" disabled={!stripe}>
-          Pagar ${monto}
-        </Button>
+        {!isLoading ? (
+          <Button variant={'silver2'} size={'silver'} className="w-full h-60 mt-20" type="submit" disabled={!stripe}>
+            Pagar ${monto}
+          </Button>) : (
+          <Image
+            src="/loading.gif"
+            alt="Loading..."
+            width={100}
+            height={100}
+            className="w-50 h-50 mt-20"
+          />
+        )}
       </form>
     );
   };
@@ -200,18 +232,27 @@ export default function Checkout({ monto }: Props) {
       {!clientSecret && monto > 0 && (
         <>
           <FormEnvio dataEnvio={dataEnvio} setDataEnvio={setDataEnvio} />
-
-          <Button variant={'silver2'} size={'silver'} className=" text-black text-14 px-8 !py-8 rounded mt-20 !border-1 !border-solid !border-black"
-            onClick={() => {
-              if (validarDataEnvio()) {
-                crearIntentoDePago();
-              } else {
-                Swal.fire('Advertencia', 'Por favor, completa todos los campos de envío.', 'warning');
-              }
-            }}
-          >
-            Realizar Pedido
-          </Button>
+          {!isLoading ? (
+            <Button variant={'silver2'} size={'silver'} className=" text-black text-14 px-8 !py-8 rounded mt-20 !border-1 !border-solid !border-black"
+              onClick={() => {
+                if (validarDataEnvio()) {
+                  crearIntentoDePago();
+                } else {
+                  Swal.fire('Advertencia', 'Por favor, completa todos los campos de envío.', 'warning');
+                }
+              }}
+            >
+              Realizar Pedido
+            </Button>
+          ) : (
+            <Image
+              src="/loading.gif"
+              alt="Loading..."
+              width={100}
+              height={100}
+              className="w-50 h-50 mt-20"
+            />
+          )}
         </>
       )}
 
@@ -221,7 +262,7 @@ export default function Checkout({ monto }: Props) {
         </Elements>
       )}
 
-      {isLoading && (
+      {/* {isLoading && (
         <div className="flex justify-center items-center">
           <Image
             src="/loading.gif"
@@ -231,7 +272,7 @@ export default function Checkout({ monto }: Props) {
             className="w-50 h-50 mt-20"
           />
         </div>
-      )}
+      )} */}
     </div>
   );
 }
