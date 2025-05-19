@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import FormEnvio from "./form_envio";
 import Swal from 'sweetalert2';
-import Image from "next/image";
+import Loader from "@/components/loader";
 
 
 const stripePromise = loadStripe('pk_test_51RNeDFHCR51ireaQAJPmizT651W4o7DODrv4N1KwIWwxX0gQAUxJ0E5zjua9uBnBHnKeuPcKIzJTs4uCy3Vi9cNt00plf0NGh7');
@@ -162,14 +162,14 @@ export default function Checkout({ setVerPedido, monto }: Props) {
   const CheckoutFormInner = () => {
     const stripe = useStripe();
     const elements = useElements();
+    const [isLoading2, setIsLoading2] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
 
       try {
-
         if (!stripe || !elements) return;
-
+        setIsLoading2(true);
         const result = await stripe.confirmPayment({
           elements,
           redirect: 'if_required',
@@ -178,7 +178,6 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         if (result.error) {
           Swal.fire('Error', result.error.message, 'error');
         } else if (result.paymentIntent?.status === 'succeeded') {
-          setIsLoading(true);
           const tipoMetodo = result.paymentIntent?.payment_method_types?.[0] || '';
           const Pago = {
             metodo: tipoMetodo,
@@ -192,7 +191,7 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         console.error('Error:', error);
         Swal.fire('Error', 'Hubo un error al procesar el pago', 'error');
       } finally {
-        setIsLoading(false); // Desactivar loading al final del proceso
+        setIsLoading2(false); // Desactivar loading al final del proceso
       }
     };
 
@@ -200,17 +199,12 @@ export default function Checkout({ setVerPedido, monto }: Props) {
       <form onSubmit={handleSubmit}>
         <h3 className="my-20">Datos del Pago</h3>
         <PaymentElement />
-        {!isLoading ? (
+        {!isLoading2 ? (
           <Button variant={'silver2'} size={'silver'} className="w-full h-60 mt-20" type="submit" disabled={!stripe}>
             Pagar ${monto}
-          </Button>) : (
-          <Image
-            src="/loading.gif"
-            alt="Loading..."
-            width={100}
-            height={100}
-            className="w-50 h-50 mt-20"
-          />
+          </Button>
+        ) : (
+          <Loader text="Procesando pago" />
         )}
       </form>
     );
@@ -245,13 +239,7 @@ export default function Checkout({ setVerPedido, monto }: Props) {
               Realizar Pedido
             </Button>
           ) : (
-            <Image
-              src="/loading.gif"
-              alt="Loading..."
-              width={100}
-              height={100}
-              className="w-50 h-50 mt-20"
-            />
+            <Loader text="Procesando datos" />
           )}
         </>
       )}
@@ -261,18 +249,6 @@ export default function Checkout({ setVerPedido, monto }: Props) {
           <CheckoutFormInner />
         </Elements>
       )}
-
-      {/* {isLoading && (
-        <div className="flex justify-center items-center">
-          <Image
-            src="/loading.gif"
-            alt="Loading..."
-            width={100}
-            height={100}
-            className="w-50 h-50 mt-20"
-          />
-        </div>
-      )} */}
     </div>
   );
 }
