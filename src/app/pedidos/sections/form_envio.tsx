@@ -110,7 +110,9 @@ export default function FormEnvio({ dataEnvio, setDataEnvio }: Props) {
         className="h-40"
         value={dataEnvio.direccion}
         onChange={e => {
-          const updatedForm = { ...dataEnvio, direccion: e.target.value };
+          const value = e.target.value;
+          const sanitizedValue = value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,-\s]/g, "");
+          const updatedForm = { ...dataEnvio, direccion: e.target.value = sanitizedValue };
           setDataEnvio(updatedForm);
         }}
       />
@@ -120,7 +122,9 @@ export default function FormEnvio({ dataEnvio, setDataEnvio }: Props) {
         className="h-40"
         value={dataEnvio.referencia}
         onChange={e => {
-          const updatedForm = { ...dataEnvio, referencia: e.target.value };
+          const value = e.target.value;
+          const sanitizedValue = value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ.,-\s]/g, "");
+          const updatedForm = { ...dataEnvio, referencia: e.target.value = sanitizedValue };
           setDataEnvio(updatedForm);
         }}
       />
@@ -129,7 +133,9 @@ export default function FormEnvio({ dataEnvio, setDataEnvio }: Props) {
         className="h-40"
         value={dataEnvio.telefono}
         onChange={e => {
-          const updatedForm = { ...dataEnvio, telefono: e.target.value };
+          const value = e.target.value;
+          const sanitizedValue = value.replace(/[^0-9\-]/g, "");
+          const updatedForm = { ...dataEnvio, telefono: e.target.value = sanitizedValue };
           setDataEnvio(updatedForm);
         }}
       />

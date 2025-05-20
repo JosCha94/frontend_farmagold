@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from "react";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
+
 import { loadStripe } from "@stripe/stripe-js";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,8 @@ import Swal from 'sweetalert2';
 import Loader from "@/components/loader";
 
 
-const stripePromise = loadStripe('pk_test_51RNeDFHCR51ireaQAJPmizT651W4o7DODrv4N1KwIWwxX0gQAUxJ0E5zjua9uBnBHnKeuPcKIzJTs4uCy3Vi9cNt00plf0NGh7');
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY ?? "");
+
 
 interface Props {
   setVerPedido: React.Dispatch<React.SetStateAction<boolean>>
