@@ -151,6 +151,9 @@ export default function Checkout({ setVerPedido, monto }: Props) {
       });
 
       Swal.fire('¡Éxito!', 'Compra exitosa', 'success');
+
+      // enviarCorreo()
+
       setPedido([]);
       setCantidades({});
     } catch (error) {
@@ -158,6 +161,23 @@ export default function Checkout({ setVerPedido, monto }: Props) {
       Swal.fire('Error', 'Hubo un error al registrar la compra', 'error');
     }
   };
+
+  // const enviarCorreo = async () => {
+  //   const res = await fetch('http://localhost:8000/api/enviar-correo', {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/json'
+  //     },
+  //     body: JSON.stringify({
+  //       nombre: 'Juan',
+  //       email: 'jchavez@apros.pe',
+  //       mensaje: 'Este es un mensaje de prueba'
+  //     })
+  //   });
+
+  //   const data = await res.json();
+  //   console.log(data);
+  // };
 
   const appearance = { theme: 'stripe' as const };
 

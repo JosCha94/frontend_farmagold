@@ -28,7 +28,6 @@ export default function Login() {
 
       if (!res.ok) {
         const errorData = await res.json(); // <-- leer detalle del error
-        console.error('Error del servidor:', errorData);
         throw new Error(errorData.message || res.statusText);
       }
 
