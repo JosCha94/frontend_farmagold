@@ -19,7 +19,7 @@ interface Categoria {
 
 async function getCategorias() {
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/categorias/listar', {
+    const response = await fetch('http://localhost:8000/api/categorias/listar', {
       headers: {
         'Content-Type': 'application/json',
       },

@@ -19,7 +19,7 @@ interface Props {
 }
 
 export default function Checkout({ setVerPedido, monto }: Props) {
-  const { loged, pedido, setPedido, setCantidades } = useAuth();
+  const { pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [dataEnvio, setDataEnvio] = useState({
@@ -66,11 +66,11 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         })),
       };
 
-      const reservaRes = await fetch("http://127.0.0.1:8000/api/lotes/reservar", {
+      const reservaRes = await fetch("http://localhost:8000/api/lotes/reservar", {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${loged?.token}`,
         },
         body: JSON.stringify(reservaBody),
       });
@@ -80,11 +80,11 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         throw new Error(errorData.message || "Error al reservar el stock");
       }
 
-      const res = await fetch("http://127.0.0.1:8000/api/create-payment-intent", {
+      const res = await fetch("http://localhost:8000/api/create-payment-intent", {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${loged?.token}`,
         },
         body: JSON.stringify({
           amount: monto * 100,
@@ -124,11 +124,11 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         }
       };
 
-      const res = await fetch(`http://127.0.0.1:8000/api/lotes/registerCompra`, {
+      const res = await fetch(`http://localhost:8000/api/lotes/registerCompra`, {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${loged?.token}`,
         },
         body: JSON.stringify(body),
       });
@@ -138,11 +138,11 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         throw new Error(errorData.message || res.statusText);
       }
 
-      await fetch("http://127.0.0.1:8000/api/liberarStock", {
+      await fetch("http://localhost:8000/api/liberarStock", {
         method: "POST",
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${loged?.token}`,
         },
         body: JSON.stringify({
           lotes: body.lotes,

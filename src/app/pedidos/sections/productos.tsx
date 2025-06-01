@@ -19,7 +19,7 @@ export default function Productos() {
   useEffect(() => {
     const obtenerProductos = async () => {
       try {
-        const res = await fetch(`http://127.0.0.1:8000/api/productos/listar`);
+        const res = await fetch(`http://localhost:8000/api/productos/listar`);
         if (!res.ok) {
           const errorData = await res.json(); // <-- leer detalle del error
           console.error('Error del servidor:', errorData);

@@ -9,7 +9,7 @@ export const metadata = {
 // Realizamos el fetch directamente en el servidor
 async function getData() {
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/pages/show/contacto', {
+    const response = await fetch('http://localhost:8000/api/pages/show/contacto', {
       headers: {
         'Content-Type': 'application/json',
       },

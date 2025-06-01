@@ -1,9 +1,9 @@
 'use client'
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 interface User {
   user: string;
-  token: string;
+  email: string;
 }
 
 interface Pedido {
@@ -45,6 +45,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     nombre: null,
   });
   const [cantidades, setCantidades] = useState<{ [key: number]: { cantidad: number } }>({});
+
+  useEffect(() => {
+
+    const verifyAuth = async () => {
+      try {
+        const res = await fetch('http://localhost:8000/api/user/ver', {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            "Content-Type": "application/json",
+          }
+        });
+
+        if (!res.ok) {
+          // Usuario no autenticado o cookie no válida
+          console.log('Usuario no autenticado');
+          return;
+        }
+
+        const data = await res.json();
+        setLoged({
+          user: data[0].name,
+          email: data[0].email
+        });
+      } catch (error) {
+        console.error('Error al parsear JSON:', error);
+      }
+    }
+
+    verifyAuth();
+
+  }, [])
 
   return (
     <AuthContext.Provider value={{ loged, setLoged, pedido, setPedido, categoriaId, setCategoriaId, productoId, setProductoId, cantidades, setCantidades }}>

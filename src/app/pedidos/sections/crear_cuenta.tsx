@@ -68,7 +68,7 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
         razon_social: form.razon,
         direccion: form.direccion,
       };
-      const res = await fetch("http://127.0.0.1:8000/api/user/register_client", {
+      const res = await fetch("http://localhost:8000/api/user/register_client", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

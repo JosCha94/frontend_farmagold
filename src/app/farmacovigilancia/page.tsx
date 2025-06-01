@@ -13,7 +13,7 @@ export const generateMetadata = (): Metadata => {
 
 async function getData() {
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/pages/show/farmacovigilancia', {
+    const response = await fetch('http://localhost:8000/api/pages/show/farmacovigilancia', {
       headers: {
         'Content-Type': 'application/json',
       },
