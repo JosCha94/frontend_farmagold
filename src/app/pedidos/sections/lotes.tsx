@@ -34,7 +34,12 @@ export default function Lotes() {
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
       try {
-        const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`);
+        const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`, {
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
         if (!res.ok) {
           const errorData = await res.json(); // <-- leer detalle del error
           console.error('Error del servidor:', errorData);
@@ -56,7 +61,12 @@ export default function Lotes() {
   useEffect(() => {
     const fetchPresentaciones = async () => {
       try {
-        const res = await fetch("http://localhost:8000/api/presentaciones/listar");
+        const res = await fetch("http://localhost:8000/api/presentaciones/listar", {
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
         if (!res.ok) {
           const errorData = await res.json(); // <-- leer detalle del error
           console.error('Error del servidor:', errorData);

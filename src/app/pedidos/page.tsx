@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import AreaCompra from "./sections/area_compra";
 import Login from "./sections/login";
 import type { Metadata } from "next";
@@ -19,12 +20,15 @@ interface Categoria {
 
 async function getCategorias() {
   try {
-    const response = await fetch('http://localhost:8000/api/categorias/listar', {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      // cache: 'force-cache',
-    });
+    const response = await fetch("http://localhost:8000/api/categorias/listar",
+      {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
 
     if (!response.ok) {
       const errorData = await response.json(); // <-- leer detalle del error

@@ -24,7 +24,12 @@ export default function Pedido({ verPedido, setVerPedido }: Props) {
 
   const listarLotes = async () => {
     try {
-      const res = await fetch(`http://localhost:8000/api/lotes/listar`);
+      const res = await fetch(`http://localhost:8000/api/lotes/listar`, {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
       if (!res.ok) {
         const errorData = await res.json(); // <-- leer detalle del error
         console.error('Error del servidor:', errorData);

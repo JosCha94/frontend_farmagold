@@ -18,7 +18,7 @@ export default function Login() {
   const handleLogin = async () => {
 
     try {
-      const res = await fetch("http://localhost:8000/api/user/login_client", {
+      const res = await fetch("http://localhost:8000/api/user/login", {
         method: "POST",
         credentials: 'include',
         headers: {
@@ -27,15 +27,29 @@ export default function Login() {
         body: JSON.stringify({ email, password }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const errorData = await res.json(); // <-- leer detalle del error
-        throw new Error(errorData.message || res.statusText);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: data.message || res.statusText,
+          confirmButtonText: 'Aceptar'
+        });
+        console.log("Error en la solicitud:", data);
+        return
       }
 
-      const data = await res.json();
       setLoged({
         user: data.user.name,
-        email: data.user.email
+        email: data.user.email,
+        roles: data.user.roles
+      });
+      Swal.fire({
+        icon: 'success',
+        title: 'Éxito',
+        text: 'Login exitoso',
+        showConfirmButton: false,
+        timer: 2000
       });
     } catch (error) {
       console.error('Error:', error);
