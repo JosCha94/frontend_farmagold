@@ -130,7 +130,7 @@ export default function Login() {
 
       ) : (
 
-        <Button className="h-45 absolute top-100 left-30" onClick={handleLogout}>Cerrar sesión</Button>
+        <Button className="h-45 absolute z-20 top-100 left-20" onClick={handleLogout}>Cerrar sesión</Button>
       )
       }
     </>

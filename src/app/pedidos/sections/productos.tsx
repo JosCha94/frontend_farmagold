@@ -2,19 +2,24 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
+import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
 interface Producto {
   id: number;
   nombre: string;
   categoria: number;
 }
 
-
+interface CustomError {
+  status?: number;
+  message?: string;
+}
 export default function Productos() {
-  const { loged, categoriaId, productoId, setProductoId } = useAuth();
+  const { loged, setLoged, categoriaId, productoId, setProductoId } = useAuth();
   const [productos, setProductos] = useState<Producto[]>([]);
   const [buscarProductos, setBuscarProductos] = useState("");
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
-  // const [productoActivo, setProductoActivo] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const obtenerProductos = async () => {
@@ -25,16 +30,32 @@ export default function Productos() {
             "Content-Type": "application/json",
           },
         });
-        if (!res.ok) {
-          const errorData = await res.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || res.statusText);
-        }
+
         const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || res.statusText);
+        }
+
         setProductos(data.data);
       } catch (error) {
         console.error('Error:', error);
-        alert('Hubo un error al listar los datos');
+        const err = error as CustomError;
+
+        if (err?.status === 401) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Sesión expirada. Inicie sesión para continuar.',
+            confirmButtonText: 'Aceptar'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              setLoged(null);
+              router.push('/');
+            }
+          });
+          return;
+        }
+        Swal.fire('Error', 'Hubo un error al listar las categorías', 'error');
       }
     };
 
@@ -74,7 +95,7 @@ export default function Productos() {
   if (loged === null || categoriaId === null) return null;
 
   return (
-    <div className="productos-container py-25">
+    <div className="w-full py-25">
       <input
         type="text"
         placeholder="Buscar producto..."
@@ -83,7 +104,7 @@ export default function Productos() {
         className="buscador"
       />
 
-      <div className="flex justify-around gap-20 w-fit mt-120 mx-auto">
+      <div className="flex justify-around flex-wrap gap-20 w-fit mt-20 mx-auto">
         {productosFiltrados.length > 0 ? (
           productosFiltrados.map((producto) => (
             <Button

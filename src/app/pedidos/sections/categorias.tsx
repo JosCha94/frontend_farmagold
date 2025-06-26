@@ -19,7 +19,7 @@ export default function Categorias({ categorias }: CategoriasProps) {
 
   return (
 
-    <div className="flex justify-around gap-20 w-fit mx-auto">
+    <div className="flex justify-around flex-wrap gap-20 w-fit mx-auto">
       {categorias.length > 0 ? (
         categorias.map((categoria) => (
           <Button
