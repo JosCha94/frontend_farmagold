@@ -16,9 +16,11 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY ?? ""
 interface Props {
   setVerPedido: React.Dispatch<React.SetStateAction<boolean>>
   monto: number;
+  realizarPedido: boolean;
+  setRealizarPedido: React.Dispatch<React.SetStateAction<boolean>>
 }
 
-export default function Checkout({ setVerPedido, monto }: Props) {
+export default function Checkout({ setVerPedido, monto, realizarPedido, setRealizarPedido }: Props) {
   const { pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +33,14 @@ export default function Checkout({ setVerPedido, monto }: Props) {
     telefono: "",
   });
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+
+  useEffect(() => {
+    if (!realizarPedido) {
+      setClientSecret(null)
+    }
+
+  }, [realizarPedido])
 
 
   useEffect(() => {
@@ -75,10 +85,19 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         body: JSON.stringify(reservaBody),
       });
 
+      const dataReserva = await reservaRes.json();
       if (!reservaRes.ok) {
-        const errorData = await reservaRes.json();
-        throw new Error(errorData.message || "Error al reservar el stock");
+        throw (dataReserva.message || reservaRes.statusText);
       }
+
+      if (dataReserva.status === 0) {
+        Swal.fire('Atención', dataReserva.message, 'warning');
+        setIsLoading(false);
+        return;
+      }
+      const montoTotal = dataReserva.monto;
+      console.log("Monto total:", montoTotal);
+
 
       const res = await fetch("http://localhost:8000/api/create-payment-intent", {
         method: "POST",
@@ -87,14 +106,14 @@ export default function Checkout({ setVerPedido, monto }: Props) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: monto * 100,
+          amount: montoTotal * 100,
         }),
       });
 
       const data = await res.json();
       setClientSecret(data.clientSecret);
 
-      console.log("Client Secret:", dataEnvio.departamento);
+      // console.log("Client Secret:", dataEnvio.departamento);
 
     } catch (error) {
       console.error("Error:", error);
@@ -138,46 +157,17 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         throw new Error(errorData.message || res.statusText);
       }
 
-      await fetch("http://localhost:8000/api/liberarStock", {
-        method: "POST",
-        credentials: 'include',
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          lotes: body.lotes,
-          estado: 1,
-        }),
-      });
-
       Swal.fire('¡Éxito!', 'Compra exitosa', 'success');
-
-      // enviarCorreo()
-
       setPedido([]);
       setCantidades({});
+      setTimeout(() => {
+        setVerPedido(false);
+      }, 3000);
     } catch (error) {
       console.error('Error:', error);
       Swal.fire('Error', 'Hubo un error al registrar la compra', 'error');
     }
   };
-
-  // const enviarCorreo = async () => {
-  //   const res = await fetch('http://localhost:8000/api/enviar-correo', {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json'
-  //     },
-  //     body: JSON.stringify({
-  //       nombre: 'Juan',
-  //       email: 'jchavez@apros.pe',
-  //       mensaje: 'Este es un mensaje de prueba'
-  //     })
-  //   });
-
-  //   const data = await res.json();
-  //   console.log(data);
-  // };
 
   const appearance = { theme: 'stripe' as const };
 
@@ -223,7 +213,7 @@ export default function Checkout({ setVerPedido, monto }: Props) {
         <PaymentElement />
         {!isLoading2 ? (
           <Button variant={'silver2'} size={'silver'} className="w-full h-60 mt-20" type="submit" disabled={!stripe}>
-            Pagar ${monto}
+            Pagar S/.{`${monto.toFixed(2)}`}
           </Button>
         ) : (
           <Loader text="Procesando pago" />
@@ -252,6 +242,7 @@ export default function Checkout({ setVerPedido, monto }: Props) {
             <Button variant={'silver2'} size={'silver'} className=" text-black text-14 px-8 !py-8 rounded mt-20 !border-1 !border-solid !border-black"
               onClick={() => {
                 if (validarDataEnvio()) {
+                  setRealizarPedido(true)
                   crearIntentoDePago();
                 } else {
                   Swal.fire('Advertencia', 'Por favor, completa todos los campos de envío.', 'warning');

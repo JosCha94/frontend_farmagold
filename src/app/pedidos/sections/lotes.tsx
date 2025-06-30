@@ -4,7 +4,7 @@ import { borrarDePedido, handleCantidadChange } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 
 
 interface Lote {
@@ -26,7 +26,12 @@ interface CustomError {
   status?: number;
   message?: string;
 }
-export default function Lotes() {
+
+interface Props {
+  verPedido: boolean
+}
+
+export default function Lotes({ verPedido }: Props) {
   const { loged, setLoged, pedido, setPedido, productoId, cantidades,
     setCantidades } = useAuth();
   const [lotes, setLotes] = useState<Lote[]>([]);
@@ -35,7 +40,7 @@ export default function Lotes() {
   const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(
     null
   );
-  const router = useRouter();
+  // const router = useRouter();
 
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
@@ -65,7 +70,7 @@ export default function Lotes() {
             confirmButtonText: 'Aceptar'
           }).then(() => {
             setLoged(null);
-            router.push('/');
+            // router.push('/');
           });
         } else {
           Swal.fire({
@@ -76,12 +81,16 @@ export default function Lotes() {
         }
       }
     };
-    if (productoId?.id) {
-      obtenerLotes(productoId?.id);
+
+    if ((productoId?.id !== null && productoId?.id !== undefined) || verPedido) {
+      if (productoId?.id !== null && productoId?.id !== undefined) {
+        obtenerLotes(productoId.id);
+      }
     }
-  }, [productoId]);
+  }, [productoId, verPedido]);
 
   useEffect(() => {
+    if (!loged) return;
     const fetchPresentaciones = async () => {
       try {
         const response = await fetch("http://localhost:8000/api/presentaciones/listar", {
@@ -114,7 +123,7 @@ export default function Lotes() {
           }).then((result) => {
             if (result.isConfirmed) {
               setLoged(null);
-              router.push('/');
+              // router.push('/pedidos');
             }
           });
           return;
@@ -123,7 +132,7 @@ export default function Lotes() {
       }
     };
     fetchPresentaciones();
-  }, []);
+  }, [loged]);
 
   const lotesFiltrados = lotes
     .filter((lote) =>

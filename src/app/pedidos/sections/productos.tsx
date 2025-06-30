@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 interface Producto {
   id: number;
   nombre: string;
@@ -19,9 +19,10 @@ export default function Productos() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [buscarProductos, setBuscarProductos] = useState("");
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
-  const router = useRouter();
+  // const router = useRouter();
 
   useEffect(() => {
+    if (!loged) return;
     const obtenerProductos = async () => {
       try {
         const res = await fetch(`http://localhost:8000/api/productos/listar`, {
@@ -50,7 +51,7 @@ export default function Productos() {
           }).then((result) => {
             if (result.isConfirmed) {
               setLoged(null);
-              router.push('/');
+              // router.push('/');
             }
           });
           return;
@@ -61,7 +62,7 @@ export default function Productos() {
 
     obtenerProductos();
 
-  }, []);
+  }, [loged]);
 
   useEffect(() => {
     let filtrados = [...productos];
