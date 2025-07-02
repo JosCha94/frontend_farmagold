@@ -62,7 +62,7 @@
   @apply font-normal text-black text-16;
 }
 p {
-  font-family: Roboto;
+  font-family: Roboto !important;
   @apply font-medium text-17;
 }
 

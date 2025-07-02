@@ -87,6 +87,7 @@ export default {
       },
       fontFamily: {
         WorkSans: ["WorkSans", "sans-serif"],
+        Roboto: ["Roboto", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import FormEnvio from "./form_envio";
 import Swal from 'sweetalert2';
 import Loader from "@/components/loader";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import Link from "next/link";
 
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY ?? "");
@@ -24,6 +27,7 @@ export default function Checkout({ setVerPedido, monto, realizarPedido, setReali
   const { pedido, setPedido, setCantidades } = useAuth();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [tyc, setTyc] = useState(false);
   const [dataEnvio, setDataEnvio] = useState({
     direccion: "",
     referencia: "",
@@ -238,8 +242,12 @@ export default function Checkout({ setVerPedido, monto, realizarPedido, setReali
       {!clientSecret && monto > 0 && (
         <>
           <FormEnvio dataEnvio={dataEnvio} setDataEnvio={setDataEnvio} />
+          <div className="flex items-center gap-10 [&_*]:text-14 mt-20">
+            <Checkbox id="terms" className="w-15 h-15 bg-gray" onCheckedChange={() => setTyc(!tyc)} />
+            <Label htmlFor="terms" className="font-Roboto">He leido y acepto los <Link href="/terminos-condiciones" className="underline">terminos y condiciones</Link></Label>
+          </div>
           {!isLoading ? (
-            <Button variant={'silver2'} size={'silver'} className=" text-black text-14 px-8 !py-8 rounded mt-20 !border-1 !border-solid !border-black"
+            <Button variant={'silver2'} size={'silver'} className=" text-black text-14 px-8 !py-8 rounded mt-20 !border-1 !border-solid !border-black" disabled={!tyc}
               onClick={() => {
                 if (validarDataEnvio()) {
                   setRealizarPedido(true)
