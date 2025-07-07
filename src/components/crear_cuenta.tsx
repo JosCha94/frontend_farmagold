@@ -11,6 +11,8 @@ interface Props {
 export default function CrearCuenta({ setEstadoCrear }: Props) {
   const [form, setForm] = useState({
     name: "",
+    lastname_p: "",
+    lastname_m: "",
     email: "joses3@example.com",
     password: "",
     ruc: "",
@@ -61,6 +63,8 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
     try {
       const body = {
         name: form.name,
+        lastname_p: form.lastname_p,
+        lastname_m: form.lastname_m,
         email: form.email,
         password: form.password,
         nombre_comercial: form.comercial,
@@ -83,14 +87,20 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
       }
 
       const datos = await res.json();
-      // console.log("Exito:", datos.message)
-      Swal.fire('¡Éxito!', datos.message, 'success');
+      Swal.fire({
+        title: '¡Éxito!',
+        text: datos.message,
+        icon: 'success',
+        showConfirmButton: false,
+        timer: 4000,
+      });
+      setEstadoCrear(false)
     } catch (error) {
       console.error('Error:', error);
       let mensaje = 'Ocurrió un error inesperado';
       if (error instanceof Error) {
         if (error.message.toLowerCase().includes('email')) {
-          mensaje = 'Ya existe ese email.';
+          mensaje = 'Ya existe un registro con ese email.';
         } else if (error.message.toLowerCase().includes('ruc')) {
           mensaje = 'Este Ruc ya está registrado, pongase en contacto con nosotros si es dueño de ese Ruc.';
         } else {
@@ -107,8 +117,8 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
     <form onSubmit={(event) => {
       event.preventDefault();
     }}>
-      <div className="mx-auto w-300 flex flex-col gap-15">
-        <h2 className="text-30 text-center">Crear una cuenta</h2>
+      <div className={`mx-auto  ${form.ruc ? 'w-800 md:grid md:grid-cols-3 flex flex-col' : 'md:w-300 w-full flex flex-col'} gap-15`}>
+        <h2 className="text-30 text-center md:col-span-3 col-span-1">Crear una cuenta</h2>
 
         {!form.ruc && (
           <Input
@@ -132,6 +142,28 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
               onChange={(e) => {
                 const sanitizedValue = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
                 setForm({ ...form, name: sanitizedValue });
+              }}
+              required
+            />
+            <Input
+              type="text"
+              placeholder="Apellido Paterno"
+              className="h-45"
+              value={form.lastname_p}
+              onChange={(e) => {
+                const sanitizedValue = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
+                setForm({ ...form, lastname_p: sanitizedValue });
+              }}
+              required
+            />
+            <Input
+              type="text"
+              placeholder="Apellido Materno"
+              className="h-45"
+              value={form.lastname_m}
+              onChange={(e) => {
+                const sanitizedValue = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, "");
+                setForm({ ...form, lastname_m: sanitizedValue });
               }}
               required
             />
@@ -186,18 +218,22 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
             />
           </>
         )}
-        <Button className="h-45"
-          onClick={() => {
-            if (condicion == 'HABIDO') {
-              const camposCompletos = Object.values(form).every(valor => valor.trim() !== "");
-              if (camposCompletos) crearCuenta();
-            } else {
-              if (valid_ruc.trim() !== "") obtenerDatosRuc();
-            }
-          }}>
-          {condicion == 'HABIDO' ? 'Crear Cuenta' : 'Validar RUC'}</Button>
-        <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(false)} > <span className="text-xl">{'←'}</span>
-          Iniciar Sessión</Button>
+        <div className="flex justify-center items-center md:col-span-3 col-span-1">
+          <Button className="h-45 w-full" variant={'black'}
+            onClick={() => {
+              if (condicion == 'HABIDO') {
+                const camposCompletos = Object.values(form).every(valor => valor.trim() !== "");
+                if (camposCompletos) crearCuenta();
+              } else {
+                if (valid_ruc.trim() !== "") obtenerDatosRuc();
+              }
+            }}>
+            {condicion == 'HABIDO' ? 'Crear Cuenta' : 'Validar RUC'}</Button>
+        </div>
+        <div className="flex justify-center items-center md:col-span-3 col-span-1">
+          <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(false)} > <span className="text-xl">{'←'}</span>
+            Iniciar Sessión</Button>
+        </div>
       </div>
     </form >
   )

@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "bg-primary text-primary-foreground shadow hover:bg-primary/90 py-10 px-5",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
@@ -22,6 +22,13 @@ const buttonVariants = cva(
         silver: "bg-transparent text-primary shadow hover:bg-silver/90",
         silver2: "bg-silver text-black/80 shadow hover:text-white/90",
         delete: "text-red-500 px-10 py-4 mt-10 rounded hover:border-1 hover:border-solid hover:border-red-500",
+        black: " bg-black/90 text-white hover:bg-black/75 rounded-md",
+        yellow: 'text-yellow-600 bg-yellow-100',
+        blue: 'text-blue-600 bg-blue-100',
+        purple: 'text-purple-600 bg-purple-100',
+        green: 'text-green-600 bg-green-100',
+        red: 'text-red-600 bg-red-100',
+        gray: 'text-gray-600 bg-gray-100'
       },
       size: {
         default: "h-9 px-4 py-2",

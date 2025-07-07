@@ -7,8 +7,10 @@ import CrearCuenta from "./crear_cuenta";
 import Swal from 'sweetalert2';
 
 
-
-export default function Login() {
+interface Props {
+  title: string;
+}
+export default function Login({ title }: Props) {
   const { loged, setLoged } = useAuth();
   const [email, setEmail] = useState("joses2@example.com");
   const [password, setPassword] = useState("12345678");
@@ -102,7 +104,7 @@ export default function Login() {
           <h1 className="hidden">Pedidos</h1>
           {estadoCrear == false ? (
             <div className="mx-auto w-300 flex flex-col gap-15">
-              <h2 className="text-30 text-center">Inicia sesión para continuar</h2>
+              <h2 className="text-30 text-center">{title}</h2>
               <Input
                 type="email"
                 placeholder="Email"

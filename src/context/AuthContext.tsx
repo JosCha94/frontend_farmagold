@@ -67,7 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const data = await res.json();
         setLoged({
-          user: data[0].name,
+          user: data[0].name + ' ' + data[0].last_name_p + ' ' + data[0].last_name_m,
           email: data[0].email,
           roles: data[0].roles
         });

@@ -1,5 +1,5 @@
 import AreaCompra from "./sections/area_compra";
-import Login from "./sections/login";
+import Login from "@/components/login";
 import type { Metadata } from "next";
 export const generateMetadata = (): Metadata => {
   const pageTitle = "Pedidos - Farmagold";
@@ -15,7 +15,7 @@ export default async function Page() {
 
   return (
     <section className="w-full overflow-x-hidden h-auto pb-60 ">
-      <Login />
+      <Login title='Inicia sesión para continuar' />
       <AreaCompra />
     </section>
   );
