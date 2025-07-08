@@ -83,11 +83,11 @@ export default function Pedidos() {
       case 1:
         return { texto: 'Procesando', clase: 'text-blue-600 bg-blue-100' };
       case 2:
-        return { texto: 'Enviado', clase: 'text-purple-600 bg-purple-100' };
+        return { texto: 'Disponible', clase: 'text-blue-600 bg-red-100' };
       case 3:
-        return { texto: 'Entregado', clase: 'text-green-600 bg-green-100' };
+        return { texto: 'Enviado', clase: 'text-purple-600 bg-purple-100' };
       case 4:
-        return { texto: 'Cancelado', clase: 'text-red-600 bg-red-100' };
+        return { texto: 'Entregado', clase: 'text-green-600 bg-green-100' };
       default:
         return { texto: 'Desconocido', clase: 'text-gray-600 bg-gray-100' };
     }
