@@ -10,6 +10,15 @@ import Swal from 'sweetalert2';
 interface Props {
   title: string;
 }
+
+// Función para leer cookies
+const getCookie = (name: string) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop()?.split(';').shift();
+  return null;
+};
+
 export default function Login({ title }: Props) {
   const { loged, setLoged } = useAuth();
   const [email, setEmail] = useState("joses2@example.com");
@@ -41,11 +50,32 @@ export default function Login({ title }: Props) {
         return
       }
 
-      setLoged({
-        user: data.user.name,
-        email: data.user.email,
-        roles: data.user.roles
-      });
+      const userCookie = getCookie('cookie_user');
+      if (userCookie) {
+        try {
+          const userData = JSON.parse(decodeURIComponent(userCookie));
+          setLoged({
+            user: userData.user,
+            email: userData.email,
+            roles: userData.roles
+          });
+        } catch (parseError) {
+          console.error("Error parsing cookie:", parseError);
+          // Fallback: usar los datos de la respuesta
+          setLoged({
+            user: data.user.name,
+            email: data.user.email,
+            roles: data.user.roles
+          });
+        }
+      } else {
+        // Fallback: usar los datos de la respuesta
+        setLoged({
+          user: data.user.name,
+          email: data.user.email,
+          roles: data.user.roles
+        });
+      }
       Swal.fire({
         icon: 'success',
         title: 'Éxito',

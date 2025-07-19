@@ -83,10 +83,12 @@ export default function Pedidos() {
       case 1:
         return { texto: 'Procesando', clase: 'text-blue-600 bg-blue-100' };
       case 2:
-        return { texto: 'Disponible', clase: 'text-blue-600 bg-red-100' };
+        return { texto: 'Preparando', clase: 'text-blue-600 bg-red-100' };
       case 3:
-        return { texto: 'Enviado', clase: 'text-purple-600 bg-purple-100' };
+        return { texto: 'Disponible', clase: 'text-blue-600 bg-red-100' };
       case 4:
+        return { texto: 'Enviado', clase: 'text-purple-600 bg-purple-100' };
+      case 5:
         return { texto: 'Entregado', clase: 'text-green-600 bg-green-100' };
       default:
         return { texto: 'Desconocido', clase: 'text-gray-600 bg-gray-100' };
@@ -101,9 +103,11 @@ export default function Pedidos() {
   const estados = [
     { valor: 0, texto: 'Pendiente' },
     { valor: 1, texto: 'Procesando' },
-    { valor: 2, texto: 'Enviado' },
-    { valor: 3, texto: 'Entregado' },
-    { valor: 4, texto: 'Cancelado' },
+    { valor: 2, texto: 'Preparando' },
+    { valor: 6, texto: 'Disponible' },
+    { valor: 3, texto: 'Enviado' },
+    { valor: 4, texto: 'Entregado' },
+
   ];
 
   return (

@@ -25,6 +25,11 @@ interface PedidoItem {
   cantidad: number;
   precio_unitario: number;
   subtotal: number;
+  presentacion_comercial: string;
+  unidad_medida: string;
+  forma_farmaceutica: string;
+  cant_x_empaque: number;
+  concentracion: number;
 }
 
 export default function Modal({ id }: Props) {
@@ -83,6 +88,7 @@ export default function Modal({ id }: Props) {
                 <tr className="border-b">
                   <th className="text-left p-2">Producto</th>
                   <th className="text-left p-2">Marca</th>
+                  <th className="text-left p-2">Unidad</th>
                   <th className="text-left p-2">Presentación</th>
                   <th className="text-left p-2">Lote</th>
                   <th className="text-right p-2">Cantidad</th>
@@ -95,7 +101,22 @@ export default function Modal({ id }: Props) {
                   <tr key={idx} className="border-b">
                     <td className="p-2">{item.producto}</td>
                     <td className="p-2">{item.marca}</td>
-                    <td className="p-2">{item.presentacion}</td>
+                    <td className="p-2">
+                      {item.forma_farmaceutica && item.unidad_medida ? (
+                        <>
+                          {item.forma_farmaceutica}
+                          {item.concentracion}
+                          {item.unidad_medida}
+                        </>
+                      ) : (
+                        <>
+                          {item.presentacion_comercial}
+                          {item.concentracion}
+                          {item.unidad_medida}
+                        </>
+                      )}
+                    </td>
+                    <td className="p-2">{`${item.presentacion} x ${item.cant_x_empaque} ${item.presentacion_comercial}`}</td>
                     <td className="p-2">{item.lote}</td>
                     <td className="p-2 text-right">{item.cantidad}</td>
                     <td className="p-2 text-right">S/ {formatNumber(item.precio_unitario, 2)}</td>

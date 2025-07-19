@@ -15,22 +15,59 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
     lastname_m: "",
     email: "joses3@example.com",
     password: "",
+    dni: "",
     ruc: "",
     comercial: "",
     razon: "",
     direccion: "",
   });
-  const [valid_ruc, setValid_ruc] = useState('20538247490');
+  const [valid_dni, setValid_dni] = useState('');
+  const [valid_ruc, setValid_ruc] = useState('');
   const [condicion, setCondicion] = useState("")
-  const token = '5b49cc5675ba840b3c940d2bfbf67bbce3e064dbfc9677a5303815017fa4d660';
+
   // RUC --- 20538247490
+  const obtenerDatosDni = async () => {
+    try {
+      const res = await fetch("https://apiperu.dev/api/dni", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${process.env.NEXT_PUBLIC_API_PERU ?? ""}`,
+        },
+        body: JSON.stringify({ dni: valid_dni }),
+
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json(); // <-- leer detalle del error
+        console.error('Error del servidor:', errorData);
+        throw new Error(errorData.message || res.statusText);
+      }
+
+      const datos = await res.json();
+      setForm({
+        ...form,
+        dni: valid_dni,
+        name: datos.data.nombres,
+        lastname_p: datos.data.apellido_paterno,
+        lastname_m: datos.data.apellido_materno,
+      });
+      // setCondicion(datos.data.condicion);
+      // console.log("Exito:", datos.data);
+    } catch (error) {
+      console.error('Error:', error);
+      Swal.fire('Error', 'Hubo un error al consultar el RUC', 'error');
+
+    }
+  }
+
   const obtenerDatosRuc = async () => {
     try {
       const res = await fetch("https://apiperu.dev/api/ruc", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
+          "Authorization": `Bearer ${process.env.NEXT_PUBLIC_API_PERU ?? ""}`,
         },
         body: JSON.stringify({ ruc: valid_ruc }),
 
@@ -67,6 +104,7 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
         lastname_m: form.lastname_m,
         email: form.email,
         password: form.password,
+        dni: form.dni,
         nombre_comercial: form.comercial,
         ruc: form.ruc,
         razon_social: form.razon,
@@ -117,22 +155,22 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
     <form onSubmit={(event) => {
       event.preventDefault();
     }}>
-      <div className={`mx-auto  ${form.ruc ? 'w-800 md:grid md:grid-cols-3 flex flex-col' : 'md:w-300 w-full flex flex-col'} gap-15`}>
+      <div className={`mx-auto  ${form.dni ? 'w-800 md:grid md:grid-cols-3 flex flex-col' : 'md:w-300 w-full flex flex-col'} gap-15`}>
         <h2 className="text-30 text-center md:col-span-3 col-span-1">Crear una cuenta</h2>
 
-        {!form.ruc && (
+        {!form.dni && (
           <Input
             type="text"
-            placeholder="Ruc"
+            placeholder="DNI"
             className="h-45"
-            minLength={11}
-            maxLength={11}
-            value={valid_ruc}
-            onChange={(e) => setValid_ruc(e.target.value)}
+            minLength={8}
+            maxLength={8}
+            value={valid_dni}
+            onChange={(e) => setValid_dni(e.target.value)}
             required
           />
         )}
-        {form.ruc && (
+        {form.dni && (
           <>
             <Input
               type="text"
@@ -168,54 +206,58 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
               required
             />
             <Input
-              type="email"
-              placeholder="Email"
-              className="h-45"
-              pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              required
-            />
-            <Input
-              type="password"
-              placeholder="Password"
-              className="h-45"
-              minLength={8}
-              maxLength={20}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              required
-            />
-            <Input
               type="text"
               placeholder="Ruc"
               className="h-45"
               minLength={11}
               maxLength={11}
-              value={form.ruc}
-              disabled
+              value={valid_ruc}
+              onChange={(e) => setValid_ruc(e.target.value)}
             />
-            <Input
-              type="text"
-              placeholder="Nombre comercial"
-              className="h-45"
-              value={form.comercial}
-              disabled
-            />
-            <Input
-              type="text"
-              placeholder="Razon social"
-              className="h-45"
-              value={form.razon}
-              disabled
-            />
-            <Input
-              type="text"
-              placeholder="Dirección"
-              className="h-45"
-              value={form.direccion}
-              disabled
-            />
+            {form.ruc && (
+              <>
+                <Input
+                  type="text"
+                  placeholder="Nombre comercial"
+                  className="h-45"
+                  value={form.comercial}
+                  disabled
+                />
+                <Input
+                  type="text"
+                  placeholder="Razon social"
+                  className="h-45"
+                  value={form.razon}
+                  disabled
+                />
+                <Input
+                  type="text"
+                  placeholder="Dirección"
+                  className="h-45"
+                  value={form.direccion}
+                  disabled
+                />
+                <Input
+                  type="email"
+                  placeholder="Email"
+                  className="h-45"
+                  pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  required
+                />
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  className="h-45"
+                  minLength={8}
+                  maxLength={20}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  required
+                />
+              </>
+            )}
           </>
         )}
         <div className="flex justify-center items-center md:col-span-3 col-span-1">
@@ -225,10 +267,11 @@ export default function CrearCuenta({ setEstadoCrear }: Props) {
                 const camposCompletos = Object.values(form).every(valor => valor.trim() !== "");
                 if (camposCompletos) crearCuenta();
               } else {
+                if (valid_dni.trim() !== "") obtenerDatosDni();
                 if (valid_ruc.trim() !== "") obtenerDatosRuc();
               }
             }}>
-            {condicion == 'HABIDO' ? 'Crear Cuenta' : 'Validar RUC'}</Button>
+            {condicion == 'HABIDO' ? 'Crear Cuenta' : !form.dni ? 'Validar DNI' : 'Validar RUC'}</Button>
         </div>
         <div className="flex justify-center items-center md:col-span-3 col-span-1">
           <Button variant={'link'} className="mt-20" onClick={() => setEstadoCrear(false)} > <span className="text-xl">{'←'}</span>

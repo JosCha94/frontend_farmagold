@@ -37,35 +37,36 @@ export default function User() {
       setUserData({
         email: loged.email
       });
-    }
-    console.log('Loged user:', loged);
-    async function getClient() {
-      try {
-        const response = await fetch('http://localhost:8000/api/user/cliente', {
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
 
-        if (!response.ok) {
-          const errorData = await response.json(); // <-- leer detalle del error
-          console.error('Error del servidor:', errorData);
-          throw new Error(errorData.message || response.statusText);
+      // console.log('Loged user:', loged);
+      async function getClient() {
+        try {
+          const response = await fetch('http://localhost:8000/api/user/cliente', {
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json(); // <-- leer detalle del error
+            console.error('Error del servidor:', errorData);
+            throw new Error(errorData.message || response.statusText);
+          }
+
+          const data = await response.json();
+          // console.log('Datos guardados con éxito:', data[0]);
+
+          setClient(data[0]);
+          return;
+        } catch (error) {
+          console.error('Error:', error);
+          return {}; // Devuelve un objeto vacío en caso de error
         }
-
-        const data = await response.json();
-        // console.log('Datos guardados con éxito:', data[0]);
-
-        setClient(data[0]);
-        return;
-      } catch (error) {
-        console.error('Error:', error);
-        return {}; // Devuelve un objeto vacío en caso de error
       }
-    }
 
-    getClient();
+      getClient();
+    }
 
   }, [loged]);
 
