@@ -20,7 +20,7 @@ const getCookie = (name: string) => {
 };
 
 export default function Login({ title }: Props) {
-  const { loged, setLoged } = useAuth();
+  const { loged, setLoged, setPedido } = useAuth();
   const [email, setEmail] = useState("joses2@example.com");
   const [password, setPassword] = useState("12345678");
   const [estadoCrear, setEstadoCrear] = useState(false)
@@ -59,6 +59,9 @@ export default function Login({ title }: Props) {
             email: userData.email,
             roles: userData.roles
           });
+          const pedidoArray = userData.pedido ? JSON.parse(userData.pedido) : [];
+          setPedido(pedidoArray);
+
         } catch (parseError) {
           console.error("Error parsing cookie:", parseError);
           // Fallback: usar los datos de la respuesta

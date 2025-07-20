@@ -19,7 +19,7 @@ const Header = () => {
           <Link href="/nosotros">Nosotros</Link>
           <Link href="/proveedores">Proveedores</Link>
           <Link href="/farmacovigilancia">Farmacovigilancia</Link>
-          <Link href="/pedidos">Pedidos</Link>
+          <Link href="/comprar">Comprar</Link>
           <Link href="/contacto">Contacto</Link>
           <Link href="/cuenta">Mi cuenta</Link>
         </div>
