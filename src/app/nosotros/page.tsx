@@ -43,7 +43,7 @@ async function getData() {
 export default async function Page() {
   const formData = await getData();
   return (
-    <>
+    <section className="bg-white">
       <Banner title={formData.tituloBanner || ''}
         image={formData.pictureBanner || '/placeholder.jpg'} />
       <QuienesSomos
@@ -76,7 +76,7 @@ export default async function Page() {
           ? formData.imgCertificado
           : []}
       />
-    </>
+    </section>
   );
 
 }

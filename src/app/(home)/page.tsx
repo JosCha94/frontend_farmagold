@@ -56,7 +56,7 @@ export default async function Page() {
   }
   // console.log("Datos enviados a Certificados:", formData.nosotros);
   return (
-    <>
+    <section className="bg-white">
       <Banner lista={Array.isArray(formData.home?.imgBanner) ? formData.home.imgBanner : []} />
       <div className="px-38">
         {/* ------------------ SERVICIOS --------------------- */}
@@ -121,7 +121,7 @@ export default async function Page() {
           </div>
         </div>
       </div>
-    </>
+    </section>
   );
 
 }

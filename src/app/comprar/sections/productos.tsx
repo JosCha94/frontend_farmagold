@@ -14,9 +14,15 @@ interface CustomError {
   status?: number;
   message?: string;
 }
-export default function Productos() {
+
+interface ProductosProps {
+  productos: Producto[];
+  setProductos: (productos: Producto[]) => void;
+}
+
+export default function Productos({ productos, setProductos }: ProductosProps) {
   const { loged, setLoged, categoriaId, productoId, setProductoId } = useAuth();
-  const [productos, setProductos] = useState<Producto[]>([]);
+  // const [productos, setProductos] = useState<Producto[]>([]);
   const [buscarProductos, setBuscarProductos] = useState("");
   const [productosFiltrados, setProductosFiltrados] = useState<Producto[]>([]);
   // const router = useRouter();
@@ -97,14 +103,7 @@ export default function Productos() {
 
   return (
     <div className="w-full py-25">
-      <input
-        type="text"
-        placeholder="Buscar producto..."
-        value={buscarProductos}
-        onChange={(e) => setBuscarProductos(e.target.value)}
-        className="buscador"
-      />
-
+      <p className="text-14 font-semibold text-center mb-5">Selecciona una Producto</p>
       <div className="flex justify-around flex-wrap gap-20 w-fit mt-20 mx-auto">
         {productosFiltrados.length > 0 ? (
           productosFiltrados.map((producto) => (
@@ -125,6 +124,13 @@ export default function Productos() {
           <p>No hay productos disponibles</p>
         )}
       </div>
+      <input
+        type="text"
+        placeholder="Buscar producto..."
+        value={buscarProductos}
+        onChange={(e) => setBuscarProductos(e.target.value)}
+        className="buscador"
+      />
     </div>
   );
 }

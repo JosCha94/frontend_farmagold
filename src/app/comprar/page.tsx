@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => {
 export default async function Page() {
 
   return (
-    <section className="w-full overflow-x-hidden h-auto pb-60 ">
+    <section className="w-full overflow-x-hidden h-auto pb-60 bg-white">
       <Login title='Inicia sesión para continuar' />
       <AreaCompra />
     </section>

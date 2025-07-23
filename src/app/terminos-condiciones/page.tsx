@@ -42,7 +42,7 @@ export default async function page() {
   const parrafos = formData2.data.links || [];
   console.log("Datos enviados a Terminos y Condiciones:", formData2.data.links);
   return (
-    <section className="container mt-86 py-60">
+    <section className="container mt-86 py-60 bg-white">
       {titulo && (
         <h1 className="text-black">{titulo}</h1>
       )}

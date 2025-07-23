@@ -118,19 +118,19 @@ export default function Pedidos() {
           <div className="mx-auto px-4 py-8">
             {/* Filtros */}
             <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-              <h3 className="text-lg font-semibold mb-4 text-black">Filtros</h3>
+              <h3 className="text-18 font-semibold mb-4 text-black">Filtros</h3>
               <div className="flex flex-wrap gap-4 items-center">
 
                 {/* Filtro por Estado */}
-                <div className="flex flex-wrap gap-2 items-center">
-                  <span className="text-sm font-medium text-gray-700">Estado:</span>
+                <div className="flex flex-wrap md:gap-4 gap-10 items-center">
+                  <span className="text-18 font-semibold text-black">Estado:</span>
                   {estados.map((estado) => (
                     <Button
                       key={estado.valor}
                       variant={filtroEstado === estado.valor ? "default" : "outline"}
                       size="sm"
                       onClick={() => setFiltroEstado(filtroEstado === estado.valor ? null : estado.valor)}
-                      className="text-xs"
+                      className={`text-sx ${filtroEstado === estado.valor ? "text-white" : ""}`}
                     >
                       {estado.texto}
                     </Button>
@@ -138,7 +138,7 @@ export default function Pedidos() {
                 </div>
 
                 {/* Filtro por Mes y Año */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 mt-2">
                   <span className="text-sm font-medium text-gray-700">Mes/Año:</span>
                   <input
                     type="month"

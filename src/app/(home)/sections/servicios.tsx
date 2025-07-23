@@ -7,7 +7,7 @@ export default function Servicios({ titulo, lista }: ServiciosProps) {
   return (
     <div className="container md:py-80 w-full">
       <h2 className="mb-40">{titulo}</h2>
-      <div className="flex justify-evenly">
+      <div className="flex md:flex-row flex-col justify-evenly">
         {Array.isArray(lista) &&
           lista.map((item, index) => (
             <div key={index} className="flex flex-col justify-center items-center w-fit">

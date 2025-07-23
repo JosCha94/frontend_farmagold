@@ -1,10 +1,11 @@
 'use client'
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import CrearCuenta from "./crear_cuenta";
 import Swal from 'sweetalert2';
+import { usePathname } from 'next/navigation';
 
 
 interface Props {
@@ -19,12 +20,27 @@ const getCookie = (name: string) => {
   return null;
 };
 
+
+
 export default function Login({ title }: Props) {
   const { loged, setLoged, setPedido } = useAuth();
   const [email, setEmail] = useState("joses2@example.com");
   const [password, setPassword] = useState("12345678");
   const [estadoCrear, setEstadoCrear] = useState(false)
+  const [isComprarPage, setIsComprarPage] = useState(false);
+  const pathname = usePathname();
 
+  useEffect(() => {
+    const checkComprarInUrl = () => {
+      if (pathname && pathname.includes('comprar')) {
+        setIsComprarPage(true);
+      } else {
+        setIsComprarPage(false);
+      }
+    };
+
+    checkComprarInUrl();
+  }, [pathname]);
 
   const handleLogin = async () => {
 
@@ -164,8 +180,8 @@ export default function Login({ title }: Props) {
         </section>
 
       ) : (
-
-        <Button className="h-45 absolute z-20 top-100 left-20" onClick={handleLogout}>Cerrar sesión</Button>
+        !isComprarPage ? (
+          <Button className="h-45 absolute z-20 top-100 left-20" onClick={handleLogout}>Cerrar sesión</Button>) : null
       )
       }
     </>

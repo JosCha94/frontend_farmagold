@@ -28,6 +28,7 @@ interface CustomError {
 }
 
 interface Props {
+
   verPedido: boolean
 }
 
@@ -40,11 +41,13 @@ export default function Lotes({ verPedido }: Props) {
   const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(
     null
   );
+  const [sinLotes, setSinLotes] = useState(false);
   // const router = useRouter();
 
   useEffect(() => {
     const obtenerLotes = async (productoId: number) => {
       try {
+        setSinLotes(false);
         const res = await fetch(`http://localhost:8000/api/lotes/${productoId}`, {
           credentials: "include",
           headers: {
@@ -56,8 +59,8 @@ export default function Lotes({ verPedido }: Props) {
           throw { status: res.status, message: data.message || res.statusText };
         }
 
-
         setLotes(data.data);
+        setSinLotes(data.data.length === 0);
       } catch (error) {
         console.error('Error:', error);
         const err = error as CustomError;
@@ -155,39 +158,43 @@ export default function Lotes({ verPedido }: Props) {
 
   return (
     <div className="lotes-container py-25">
-      <input
-        type="text"
-        placeholder="Buscar lote..."
-        value={buscarLotes}
-        onChange={(e) => setBuscarLotes(e.target.value)}
-        className="buscador"
-      />
+      {lotes.length > 0 && (
+        <>
+          <input
+            type="text"
+            placeholder="Buscar lote..."
+            value={buscarLotes}
+            onChange={(e) => setBuscarLotes(e.target.value)}
+            className="buscador"
+          />
 
-      <div className="flex gap-10 mt-20 mb-4">
-        <Button
-          variant={"silver"}
-          size={"silver"}
-          onClick={() => setFiltroPresentacion(null)}
-          className={`px-8 ${filtroPresentacion == null ? 'bg-gray-300' : 'bg-transparent'} rounded`}
-        >
-          Todos
-        </Button>
-        {presentacionesLotes.map((id) => {
-          const presentacion = presentaciones.find((p) => p.id === id);
-          return (
+          <div className="flex gap-10 mt-20 mb-4">
             <Button
-              key={id}
               variant={"silver"}
               size={"silver"}
-              onClick={() => setFiltroPresentacion(id)}
-              // className="px-4 py-2 bg-blue-500 text-white rounded"
-              className={`${presentacion?.id === filtroPresentacion ? 'bg-silver' : ''} h-30`}
+              onClick={() => setFiltroPresentacion(null)}
+              className={`px-8 ${filtroPresentacion == null ? 'bg-gray-300' : 'bg-transparent'} rounded`}
             >
-              {presentacion ? presentacion.nombre : "Desconocida"}
+              Todos
             </Button>
-          );
-        })}
-      </div>
+            {presentacionesLotes.map((id) => {
+              const presentacion = presentaciones.find((p) => p.id === id);
+              return (
+                <Button
+                  key={id}
+                  variant={"silver"}
+                  size={"silver"}
+                  onClick={() => setFiltroPresentacion(id)}
+                  // className="px-4 py-2 bg-blue-500 text-white rounded"
+                  className={`${presentacion?.id === filtroPresentacion ? 'bg-silver' : ''} h-30`}
+                >
+                  {presentacion ? presentacion.nombre : "Desconocida"}
+                </Button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       <div className="flex flex-wrap justify-center gap-x-50 gap-y-50 py-60">
         {lotesFiltrados.length > 0 ? (
@@ -239,7 +246,15 @@ export default function Lotes({ verPedido }: Props) {
             </div>
           ))
         ) : (
-          <p>No hay productos disponibles</p>
+          <>
+            {productoId?.id && (
+              !sinLotes ? (
+                <p>Cargando lotes...</p>
+              ) : (
+                <p>No se encontraron lotes de {productoId.nombre}</p>
+              )
+            )}
+          </>
         )}
       </div>
     </div>

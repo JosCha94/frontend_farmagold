@@ -217,7 +217,7 @@ export default function User() {
 
   return (
     loged && (
-      <section className="w-full pt-190 min-h-screen max-h-auto relative">
+      <section className="w-full pt-190 md:min-h-screen md:max-h-auto min-h-auto relative">
         <div className="flex flex-col gap-10">
           <h2 className="col-span-2 text-30">Datos de Usuario</h2>
           <p><b>Usuario:</b> <span>{loged?.user}</span></p>
@@ -278,7 +278,7 @@ export default function User() {
 
             </div>
           )}
-          <h2 className="col-span-2 text-30">Datos de Cliente</h2>
+          <h2 className="col-span-2 text-30 mt-20">Datos de Cliente</h2>
           <p><b>Razón social:</b> <span>{client?.razon_social}</span></p>
           <p><b>Ruc:</b> <span>{client?.ruc}</span></p>
           <p><b>Direccion:</b> <span>{client?.direccion}</span></p>

@@ -37,7 +37,7 @@ async function getData() {
 export default async function Page() {
   const formData = await getData();
   return (
-    <>
+    <section className="bg-white">
       <Banner title={formData.tituloBanner || ''}
         image={formData.pictureBanner || '/placeholder.jpg'} />
       <section className="container flex flex-wrap justify-center gap-x-80 gap-y-50 mt-59 py-20">
@@ -52,7 +52,7 @@ export default async function Page() {
           />
         ))}
       </section>
-    </>
+    </section>
 
   );
 }

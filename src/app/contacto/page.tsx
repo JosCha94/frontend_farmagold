@@ -34,14 +34,14 @@ export default async function Page() {
   const formData = await getData();
 
   return (
-    <>
+    <section className="bg-white">
       <Banner
         title={formData.tituloBanner || ''}
         image={formData.pictureBanner || '/placeholder.jpg'}
       />
-      <section className="w-full">
+      <div className="w-full">
         <div className="w-full h-full">
-          <div className="container flex justify-between py-40 bg-white/50">
+          <div className="container flex md:flex-row flex-col md:gap-0 gap-30 justify-between py-40 bg-white/50">
             <div className="flex flex-col gap-20">
               {Array.isArray(formData.links) &&
                 (formData.links as { ico: string; txt: string; link: string; tipo: string }[]).map(
@@ -67,7 +67,7 @@ export default async function Page() {
                   )
                 )}
             </div>
-            <p className="text-40 font-semibold">Siguenos en:</p>
+            <p className="md:text-40 text-30 font-semibold">Siguenos en:</p>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default async function Page() {
             title="Google Maps"
           ></iframe>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

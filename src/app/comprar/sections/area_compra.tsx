@@ -16,6 +16,11 @@ interface Categoria {
   nombre: string;
   estado: number;
 }
+interface Producto {
+  id: number;
+  nombre: string;
+  categoria: number;
+}
 interface CustomError {
   status?: number;
   message?: string;
@@ -24,6 +29,7 @@ export default function AreaCompra() {
   const { loged, setLoged, pedido } = useAuth();
   const [verPedido, setVerPedido] = useState(false);
   const [categorias, setData] = useState<Categoria[]>([]);
+  const [productos, setProductos] = useState<Producto[]>([]);
   // const router = useRouter();
 
   useEffect(() => {
@@ -119,7 +125,7 @@ export default function AreaCompra() {
   return (
     <section className="container pt-120 min-h-screen max-h-auto relative">
       <Categorias categorias={categorias} />
-      <Productos />
+      <Productos productos={productos} setProductos={setProductos} />
       <Lotes verPedido={verPedido} />
       {pedido.length > 0 ? (
         <>

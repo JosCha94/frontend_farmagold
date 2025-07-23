@@ -21,7 +21,7 @@ export default function Banner({ lista }: BannerProps) {
                 alt={`Banner ${index + 1}`}
                 width={1000}
                 height={500}
-                className="w-screen h-screen object-cover"
+                className="w-screen md:h-screen h-[50vh] object-cover"
               />
             </CarouselItem>
           ))}

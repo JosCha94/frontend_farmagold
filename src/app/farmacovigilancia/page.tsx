@@ -38,16 +38,16 @@ async function getData() {
 export default async function Page() {
   const formData = await getData();
   return (
-    <>
+    <section className="bg-white">
       <Banner title={formData.tituloBanner || ''}
         image={formData.pictureBanner || '/placeholder.jpg'} />
       <div className="container py-80 ">
-        <h2 className="mb-40 text-center">{formData.tituloFarmacovigilancia}</h2>
+        <h2 className="mb-40 text-center md:text-60 text-30">{formData.tituloFarmacovigilancia}</h2>
         <p className="">
           {formData.textoFarmacovigilancia}
         </p>
       </div>
-    </>
+    </section>
   );
 }
 

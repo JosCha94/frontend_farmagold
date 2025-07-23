@@ -6,8 +6,8 @@ interface QuienesSomosProps {
 }
 export default function QuienesSomos({ titulo, texto, imagen }: QuienesSomosProps) {
   return (
-    <section className="container w-full h-auto py-80 flex justify-evenly items-stretch">
-      <div className="w-[50%] flex items-center ">
+    <section className="container w-full h-auto py-80 flex md:flex-row flex-col justify-evenly items-stretch">
+      <div className="md:w-[50%] w-full flex items-center ">
         <div>
           <h2 className="mb-40">{titulo}</h2>
           <p>

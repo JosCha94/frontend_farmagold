@@ -10,7 +10,7 @@ export default function Valores({ titulo, subtitulo, lista }: ValoresProps) {
     <section className="cantainer py-80 flex flex-col justify-center items-center bg-white2">
       <h2 className="mb-20">{titulo}</h2>
       <p className="text-18 mb-20">{subtitulo}</p>
-      <div className="flex gap-40">
+      <div className="flex md:flex-row flex-col gap-40">
         {lista.map((item, index) => (
           <figure key={index} >
             <Image
