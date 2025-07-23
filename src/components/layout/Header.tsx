@@ -43,7 +43,7 @@ const Header = () => {
               height={32}
             />
           </button>
-          <div className={`absolute top-[-29] w-screen h-screen bg-white shadow-lg p-4 menu_mobile md:hidden block transition-transform duration-300 ease-in-out ${isMenuOpen ? 'right-[-12px] translate-x-0' : 'right-[-390px] translate-x-full'
+          <div className={`absolute top-[-29] w-screen h-screen bg-white shadow-lg p-4 menu_mobile md:hidden block transition-transform duration-300 ease-in-out ${isMenuOpen ? 'right-[-12] translate-x-0' : 'right-[-390] translate-x-full'
             }`}>
             <div className="container  w-full h-90 flex justify-between items-center font-700  ">
               <Link href="/" className="logo">

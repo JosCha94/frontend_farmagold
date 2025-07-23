@@ -78,6 +78,11 @@ h1 {
   @apply leading-[104%] md:text-80 text-60 font-semibold text-white;
 }
 
+.cosa {
+  /* @apply md:pl-4 pr-4; */
+  padding-left: 1rem !important;
+}
+
 .vh100 {
   height: 100vh;
 }
