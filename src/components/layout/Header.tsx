@@ -12,7 +12,7 @@ const Header = () => {
 
   return (
     <header className="w-screen">
-      <div className="container fixed top-0 left-0 w-full z-50 h-90 flex justify-between items-center font-700 bg-white shadow-md">
+      <div className="container fixed top-0 left-0 w-full z-50 h-90 flex justify-between items-center font-700 bg-white2 shadow-md">
         <Link href="/" className="logo">
           <Image
             src="/fg_logo.png"

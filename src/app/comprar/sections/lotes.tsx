@@ -4,6 +4,8 @@ import { borrarDePedido, handleCantidadChange } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
+import { Input } from "@/components/ui/input";
+
 // import { useRouter } from 'next/navigation';
 
 
@@ -15,12 +17,16 @@ interface Lote {
   precio_venta: number;
   id_Presentacion: number;
   id_Marca: number
+  presentacion: string;
+  cantidad_por_presentacion: number;
+  presentacion_comercial: string;
+  unidad_medida: string;
+  forma_farmaceutica: string;
+  concentracion: string;
+  Marca: string;
+  lote?: string; // Agregado para evitar el error de propiedad inexistente
 }
 
-interface Presentacion {
-  id: number;
-  nombre: string;
-}
 
 interface CustomError {
   status?: number;
@@ -30,17 +36,31 @@ interface CustomError {
 interface Props {
 
   verPedido: boolean
+  setLotes: React.Dispatch<React.SetStateAction<Lote[]>>
+  lotes: Lote[]
 }
 
-export default function Lotes({ verPedido }: Props) {
+function capitalizeWords(str: string) {
+  return str
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function formatConcentracion(conc: string) {
+  const num = parseFloat(conc);
+  if (isNaN(num)) return conc ?? ''; // por si es null, string o no numérico
+  return Number.isInteger(num) ? num.toString() : num.toFixed(2);
+}
+
+export default function Lotes({ verPedido, setLotes, lotes }: Props) {
   const { loged, setLoged, pedido, setPedido, productoId, cantidades,
     setCantidades } = useAuth();
-  const [lotes, setLotes] = useState<Lote[]>([]);
+  // const [lotes, setLotes] = useState<Lote[]>([]);
   const [buscarLotes, setBuscarLotes] = useState("");
-  const [presentaciones, setPresentaciones] = useState<Presentacion[]>([]);
-  const [filtroPresentacion, setFiltroPresentacion] = useState<number | null>(
-    null
-  );
+  const [criterioBusqueda, setCriterioBusqueda] = useState("descripcion");
+
   const [sinLotes, setSinLotes] = useState(false);
   // const router = useRouter();
 
@@ -112,7 +132,6 @@ export default function Lotes({ verPedido }: Props) {
           };
         }
 
-        setPresentaciones(data.data);
       } catch (error) {
         console.error('Error:', error);
         const err = error as CustomError;
@@ -137,22 +156,28 @@ export default function Lotes({ verPedido }: Props) {
     fetchPresentaciones();
   }, [loged]);
 
+
   const lotesFiltrados = lotes
-    .filter((lote) =>
-      lote.descripcion.toLowerCase().includes(buscarLotes.toLowerCase())
-    )
-    .filter((lote) =>
-      filtroPresentacion ? lote.id_Presentacion === filtroPresentacion : true
-    );
+    .filter((lote) => {
 
-  const presentacionesLotes = [
-    ...new Set(lotes.map((lote) => lote.id_Presentacion)),
-  ];
+      if (criterioBusqueda === "descripcion") {
+        return lote.descripcion.toLowerCase().includes(buscarLotes.toLowerCase());
+      } else if (criterioBusqueda === "lote") {
+        return lote.lote?.toLowerCase().includes(buscarLotes.toLowerCase());
+      } else if (criterioBusqueda === "marca") {
+        return lote.Marca?.toLowerCase().includes(buscarLotes.toLowerCase());
+      } else if (criterioBusqueda === "presentacion") {
+        // ✅ Buscar en la presentación (forma farmacéutica + concentración + unidad)
+        const presentacion = `${lote.forma_farmaceutica} ${lote.concentracion ?? ''} ${lote.unidad_medida ?? ''}`;
+        return presentacion.toLowerCase().includes(buscarLotes.toLowerCase());
+      } else if (criterioBusqueda === "presentacion_venta") {
+        // ✅ Buscar en la presentación de venta completa
+        const presentacionVenta = `${lote.presentacion} X ${lote.cantidad_por_presentacion ?? ''} ${lote.presentacion_comercial ?? ''}`;
+        return presentacionVenta.toLowerCase().includes(buscarLotes.toLowerCase());
 
-  // Guardar el pedido en sessionStorage
-  useEffect(() => {
-    sessionStorage.setItem("pedido", JSON.stringify(pedido));
-  }, [pedido]);
+        return true;
+      }
+    })
 
   if (loged === null || productoId === null) return null;
 
@@ -160,38 +185,67 @@ export default function Lotes({ verPedido }: Props) {
     <div className="lotes-container py-25">
       {lotes.length > 0 && (
         <>
-          <input
+          <Input
             type="text"
-            placeholder="Buscar lote..."
+            placeholder={
+              criterioBusqueda === 'descripcion' ? "Buscar por descripción..." :
+                criterioBusqueda === 'lote' ? "Buscar por lote..." :
+                  criterioBusqueda === 'marca' ? "Buscar por marca..." :
+                    criterioBusqueda === 'presentacion' ? "Buscar por presentación..." :
+                      criterioBusqueda === 'presentacion_venta' ? "Buscar por presentación de venta..." :
+                        "Buscar lote..."
+            }
             value={buscarLotes}
             onChange={(e) => setBuscarLotes(e.target.value)}
-            className="buscador"
+            className="h-30 w-auto my-10"
           />
 
-          <div className="flex gap-10 mt-20 mb-4">
+          <div className="flex gap-10">
             <Button
-              variant={"silver"}
-              size={"silver"}
-              onClick={() => setFiltroPresentacion(null)}
-              className={`px-8 ${filtroPresentacion == null ? 'bg-gray-300' : 'bg-transparent'} rounded`}
-            >
-              Todos
+              variant="silver"
+              size={"boton"}
+              className={`${criterioBusqueda === 'descripcion' ? "bg-silver" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('descripcion')
+              }}
+            >Descripcíon
             </Button>
-            {presentacionesLotes.map((id) => {
-              const presentacion = presentaciones.find((p) => p.id === id);
-              return (
-                <Button
-                  key={id}
-                  variant={"silver"}
-                  size={"silver"}
-                  onClick={() => setFiltroPresentacion(id)}
-                  // className="px-4 py-2 bg-blue-500 text-white rounded"
-                  className={`${presentacion?.id === filtroPresentacion ? 'bg-silver' : ''} h-30`}
-                >
-                  {presentacion ? presentacion.nombre : "Desconocida"}
-                </Button>
-              );
-            })}
+            <Button
+              variant="silver"
+              size={"boton"}
+              className={`${criterioBusqueda === 'lote' ? "bg-silver" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('lote')
+              }}
+            >Lote
+            </Button>
+            <Button
+              variant="silver"
+              size={"boton"}
+              className={`${criterioBusqueda === 'marca' ? "bg-silver" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('marca')
+              }}
+            >Marca
+            </Button>
+            <Button
+              variant="silver"
+              size={"boton"}
+              className={`${criterioBusqueda === 'presentacion' ? "bg-silver" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('presentacion')
+              }}
+            >Presentación
+            </Button>
+            <Button
+              variant="silver"
+              size={"boton"}
+              className={`${criterioBusqueda === 'presentacion_venta' ? "bg-silver" : ""}`}
+              onClick={() => {
+                setCriterioBusqueda('presentacion_venta')
+              }}
+            >Presentación de venta
+            </Button>
           </div>
         </>
       )}
@@ -199,19 +253,23 @@ export default function Lotes({ verPedido }: Props) {
       <div className="flex flex-wrap justify-center gap-x-50 gap-y-50 py-60">
         {lotesFiltrados.length > 0 ? (
           lotesFiltrados.map((lote) => (
-            <div key={lote.id} className="w-350">
+            <div key={lote.id} className="w-350 border p-6 rounded-lg shadow-md">
               <p>{lote.descripcion}</p>
               <div>
-                <p>Stock disponible: {lote.stock_disponible}</p>
-                <p>Vencimiento: {lote.vencimiento}</p>
-                <p>Marca: {lote.id_Marca}</p>
-                <p>Precio: {lote.precio_venta}</p>
+                <p>
+                  <b>Presentación:</b> {capitalizeWords(`${lote.forma_farmaceutica ? lote.forma_farmaceutica : lote.presentacion_comercial} ${formatConcentracion(lote.concentracion)} ${lote.unidad_medida ?? ''}`)}
+                </p>
+                <p><b>Presentacion de venta:</b> {capitalizeWords(`${lote.presentacion} X ${lote.cantidad_por_presentacion ?? ''} ${lote.presentacion_comercial ?? ''}`)}</p>
+                <p><b>Stock disponible:</b> {lote.stock_disponible}</p>
+                <p><b>Vencimiento:</b> {lote.vencimiento}</p>
+                <p><b>Marca:</b> {lote.Marca}</p>
+                <p><b>Precio:</b> {lote.precio_venta}</p>
                 <div className="flex items-center gap-20">
-                  <p>Agregar al pedido:</p>
+                  <p><b>Agregar al pedido:</b></p>
                   <input
                     type="number"
                     placeholder="0"
-                    className="w-50 mt-10"
+                    className="w-50 mt-10 border-2"
                     min="1"
                     max={lote.stock_disponible}
                     value={
@@ -219,13 +277,14 @@ export default function Lotes({ verPedido }: Props) {
                       pedido.find((item) => item.id === lote.id)?.cantidad ??
                       ""
                     }
-                    // value={cantidades[lote.id] || ""}
                     onChange={(e) =>
                       handleCantidadChange(lote.id, Number(e.target.value), setCantidades, lote.precio_venta, productoId.nombre ?? "", setPedido)
                     }
                   />
                   <p>
-                    Subtotal:{" "}
+                    <span className={pedido[lote.id]?.subtotal ??
+                      pedido.find((item) => item.id === lote.id) ? 'font-bold' :
+                      ""}>Subtotal:{" "}</span>
                     {pedido[lote.id]?.subtotal ??
                       pedido.find((item) => item.id === lote.id)?.subtotal ??
                       ""}
@@ -257,6 +316,6 @@ export default function Lotes({ verPedido }: Props) {
           </>
         )}
       </div>
-    </div>
+    </div >
   );
 }

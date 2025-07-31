@@ -79,13 +79,13 @@ export default function Pedidos() {
   const obtenerEstado = (estado: number) => {
     switch (estado) {
       case 0:
-        return { texto: 'Pendiente', clase: 'text-yellow-600 bg-yellow-100' };
+        return { texto: 'Procesando', clase: 'text-red-600 bg-red-100' };
       case 1:
-        return { texto: 'Procesando', clase: 'text-blue-600 bg-blue-100' };
+        return { texto: 'Pendiente', clase: 'text-purple-600 bg-purple-100' };
       case 2:
-        return { texto: 'Preparando', clase: 'text-blue-600 bg-red-100' };
+        return { texto: 'Preparando', clase: 'text-yellow-600 bg-yellow-100' };
       case 3:
-        return { texto: 'Disponible', clase: 'text-blue-600 bg-red-100' };
+        return { texto: 'Disponible', clase: 'text-blue-600 bg-blue-100' };
       case 4:
         return { texto: 'Enviado', clase: 'text-purple-600 bg-purple-100' };
       case 5:
@@ -101,12 +101,11 @@ export default function Pedidos() {
   };
 
   const estados = [
-    { valor: 0, texto: 'Pendiente' },
-    { valor: 1, texto: 'Procesando' },
+    { valor: 1, texto: 'Pendiente' },
     { valor: 2, texto: 'Preparando' },
-    { valor: 6, texto: 'Disponible' },
-    { valor: 3, texto: 'Enviado' },
-    { valor: 4, texto: 'Entregado' },
+    { valor: 3, texto: 'Disponible' },
+    { valor: 4, texto: 'Enviado' },
+    { valor: 5, texto: 'Entregado' },
 
   ];
 
@@ -207,6 +206,9 @@ export default function Pedidos() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {pedido.fecha_entrega ? formatearFecha(pedido.fecha_entrega) : 'Sin fecha'}
+                          </td>
+                          <td>
+                            <Modal id={pedido.id} />
                           </td>
                           <td>
                             <Modal id={pedido.id} />

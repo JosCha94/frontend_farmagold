@@ -19,7 +19,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:no-underline",
-        silver: "bg-transparent text-primary shadow hover:bg-silver/90",
+        silver: "bg-transparent text-primary shadow hover:shadow-md hover:shadow-silver",
         silver2: "bg-silver text-black/80 shadow hover:text-white/90",
         delete: "text-red-500 px-10 py-4 mt-10 rounded hover:border-1 hover:border-solid hover:border-red-500",
         black: " bg-black/90 text-white hover:bg-black/75 rounded-md",
@@ -28,7 +28,9 @@ const buttonVariants = cva(
         purple: 'text-purple-600 bg-purple-100',
         green: 'text-green-600 bg-green-100',
         red: 'text-red-600 bg-red-100',
-        gray: 'text-gray-600 bg-gray-100'
+        gray: 'text-gray-600 bg-gray-100',
+        blue_t: " bg-transparent-500 !border-1 border border-black text-black hover:bg-gray-300 hover:border-none hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 rounded-md"
+
       },
       size: {
         default: "h-9 px-4 py-2",
@@ -36,6 +38,7 @@ const buttonVariants = cva(
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
         silver: "h-30 px-10 y-5",
+        boton: "h-30 px-10 py-6"
       },
     },
     defaultVariants: {

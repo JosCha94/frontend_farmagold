@@ -16,10 +16,17 @@ export function borrarDePedido(
     React.SetStateAction<{ [key: number]: { cantidad: number } }>
   >
 ) {
-  setPedido((prev) => prev.filter((item) => item.id !== id));
+
+  setPedido((prev) => {
+    const newPedido = prev.filter((item) => item.id !== id);
+    // ✅ Guardar el estado actualizado
+    localStorage.setItem("pedido", JSON.stringify(newPedido));
+    return newPedido;
+  });
+
   setCantidades((prev) => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { [id]: _, ...rest } = prev; // Elimina la cantidad del producto específico
+   // eslint-disable-next-line @typescript-eslint/no-unused-vars 
+    const { [id]: _, ...rest } = prev;
     return rest;
   });
 }
@@ -36,14 +43,20 @@ function agregarAlPedido(
   >
 ) {
   setPedido((prev) => {
-    // Verifica si el producto ya está en el pedido
+    let newPedido;
     const existe = prev.find((item) => item.id === id);
+
     if (existe) {
-      return prev.map((item) =>
+      newPedido = prev.map((item) =>
         item.id === id ? { ...item, cantidad, subtotal, producto } : item
       );
+    } else {
+      newPedido = [...prev, { id, cantidad, subtotal, producto }];
     }
-    return [...prev, { id, cantidad, subtotal, producto: "" }];
+
+    // ✅ Guardar el estado actualizado
+    localStorage.setItem("pedido", JSON.stringify(newPedido));
+    return newPedido;
   });
 }
 
@@ -62,6 +75,7 @@ export function handleCantidadChange(
       { id: number; cantidad: number; subtotal: number; producto: string }[]
     >
   >
+  // pedido: { id: number; cantidad: number; subtotal: number; producto: string }[]
 ) {
   setCantidades((prev) => ({
     ...prev,

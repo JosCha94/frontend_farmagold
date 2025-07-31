@@ -70,6 +70,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             email: userData.email,
             roles: userData.roles
           });
+          // const pedidoArray = userData.pedido ? JSON.parse(userData.pedido) : [];
+          // setPedido(pedidoArray);
+          // Primero intentar cargar desde localStorage   
+          const localPedido = localStorage.getItem('pedido');
+          if (localPedido) {
+            try {
+              const pedidoFromLocal = JSON.parse(localPedido);
+              setPedido(pedidoFromLocal);
+              // console.log('Pedido cargado desde localStorage:', pedidoFromLocal);
+            } catch (localError) {
+              console.error('Error al parsear pedido de localStorage:', localError);
+              // Si falla localStorage, usar el de la cookie como fallback
+              const pedidoArray = userData.pedido ? JSON.parse(userData.pedido) : [];
+              setPedido(pedidoArray);
+              localStorage.setItem("pedido", JSON.stringify(pedidoArray));
+            }
+          } else {
+            // Si no hay localStorage, usar el de la cookie
+            const pedidoArray = userData.pedido ? JSON.parse(userData.pedido) : [];
+            setPedido(pedidoArray);
+            localStorage.setItem("pedido", JSON.stringify(pedidoArray));
+          }
+
+
         } else {
           console.log('No se encontró cookie de usuario');
         }

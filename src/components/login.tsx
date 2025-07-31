@@ -77,7 +77,7 @@ export default function Login({ title }: Props) {
           });
           const pedidoArray = userData.pedido ? JSON.parse(userData.pedido) : [];
           setPedido(pedidoArray);
-
+          localStorage.setItem("pedido", JSON.stringify(pedidoArray));
         } catch (parseError) {
           console.error("Error parsing cookie:", parseError);
           // Fallback: usar los datos de la respuesta

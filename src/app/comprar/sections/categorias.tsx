@@ -9,17 +9,36 @@ interface Categoria {
 
 interface CategoriasProps {
   categorias: Categoria[];
+  setLotes: React.Dispatch<React.SetStateAction<Lote[]>>; // ✅ Requerido
 
 }
 
-export default function Categorias({ categorias }: CategoriasProps) {
+interface Lote {
+  id: number;
+  descripcion: string;
+  stock_disponible: number;
+  vencimiento: string;
+  precio_venta: number;
+  id_Presentacion: number;
+  id_Marca: number
+  presentacion: string;
+  cantidad_por_presentacion: number;
+  presentacion_comercial: string;
+  unidad_medida: string;
+  forma_farmaceutica: string;
+  concentracion: string;
+  Marca: string;
+  lote?: string; // Agregado para evitar el error de propiedad inexistente
+}
+
+export default function Categorias({ categorias, setLotes }: CategoriasProps) {
   const { loged, categoriaId, setCategoriaId, setProductoId } = useAuth();
 
   if (loged === null) return null;
 
   return (
     <>
-      <p className="text-14 font-semibold text-center mb-5">Selecciona una categoria</p>
+      <p className="text-14 font-semibold text-center mb-10">Selecciona una categoria</p>
 
       <div className="flex justify-around flex-wrap gap-20 w-fit mx-auto">
         {categorias.length > 0 ? (
@@ -32,6 +51,7 @@ export default function Categorias({ categorias }: CategoriasProps) {
               onClick={() => {
                 setCategoriaId(categoria.id)
                 setProductoId({ id: null, nombre: null })
+                setLotes([]); // Limpiar lotes al cambiar de categoría
               }}
             >
               {categoria.nombre}

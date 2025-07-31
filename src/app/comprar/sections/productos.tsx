@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import Swal from 'sweetalert2';
+import { Input } from "@/components/ui/input";
 // import { useRouter } from 'next/navigation';
 interface Producto {
   id: number;
@@ -104,6 +105,13 @@ export default function Productos({ productos, setProductos }: ProductosProps) {
   return (
     <div className="w-full py-25">
       <p className="text-14 font-semibold text-center mb-5">Selecciona una Producto</p>
+      <Input
+        type="text"
+        placeholder="Buscar producto..."
+        value={buscarProductos}
+        onChange={(e) => setBuscarProductos(e.target.value)}
+        className="buscador h-30 w-auto my-10"
+      />
       <div className="flex justify-around flex-wrap gap-20 w-fit mt-20 mx-auto">
         {productosFiltrados.length > 0 ? (
           productosFiltrados.map((producto) => (
@@ -124,13 +132,6 @@ export default function Productos({ productos, setProductos }: ProductosProps) {
           <p>No hay productos disponibles</p>
         )}
       </div>
-      <input
-        type="text"
-        placeholder="Buscar producto..."
-        value={buscarProductos}
-        onChange={(e) => setBuscarProductos(e.target.value)}
-        className="buscador"
-      />
     </div>
   );
 }
